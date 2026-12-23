@@ -1,0 +1,12 @@
+# Markdown fica fora do Prettier (decisão F0-01: evita realinhar as tabelas da documentação).
+**/*.md
+
+pnpm-lock.yaml
+node_modules/
+dist/
+build/
+coverage/
+.turbo/
+.expo/
+docs/api/openapi.json
+packages/api-client/src/generated/

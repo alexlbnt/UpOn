@@ -1,0 +1,7 @@
+packages:
+  - apps/*
+  - packages/*
+
+# pnpm 11+: scripts de instalação de dependências só rodam se liberados aqui.
+allowBuilds:
+  lefthook: true

@@ -1,0 +1,16 @@
+# Hooks de git (planejamento §3.6). Instalados pelo script `prepare` no `pnpm install`.
+pre-commit:
+  parallel: true
+  jobs:
+    - name: format
+      glob: '*.{js,mjs,cjs,ts,mts,cts,tsx,jsx,json,jsonc,yml,yaml,css,html}'
+      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    - name: lint
+      glob: '*.{js,mjs,cjs,ts,mts,cts,tsx,jsx}'
+      run: pnpm exec eslint --no-warn-ignored {staged_files}
+
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: pnpm exec commitlint --edit {1}

@@ -1,0 +1,13 @@
+# Normaliza tudo para LF no repositório e no checkout (inclusive no Windows).
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
