@@ -52,10 +52,11 @@ pnpm workspaces + Turborepo (ADR-001).
 
 | Ação | Comando |
 |---|---|
-| Instalar | `corepack enable && pnpm install` |
+| Instalar | `corepack enable && pnpm install` (no Windows, `corepack enable` precisa de terminal como administrador) |
 | Subir a infraestrutura local | `docker compose -f infra/docker/docker-compose.yml up -d` |
 | Rodar tudo em dev (API, painel, app) | `pnpm dev` |
 | Lint / tipos / testes / build | `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm build` |
+| Formatar / checar formatação | `pnpm format` · `pnpm format:check` (Markdown fica fora do Prettier) |
 | Gerar `openapi.json` e o cliente da API | `pnpm api:generate` |
 | Nova migration (dev) | `pnpm --filter @upon/api prisma migrate dev --name <nome>` |
 | Aplicar migrations (staging/prod) | `pnpm --filter @upon/api prisma migrate deploy` |
@@ -76,7 +77,7 @@ pnpm workspaces + Turborepo (ADR-001).
 ## Status atual
 
 - **Fase:** Fase 0 — Fundação (em andamento).
-- **Concluído:** documentação inicial (planejamento, ADRs 001–012, este arquivo, README); sessão 00 (dúvidas D1–D16 respondidas no planejamento §5; diário em [`docs/DIARIO_SESSOES.md`](docs/DIARIO_SESSOES.md)).
-- **Próximo:** sessão F0-01 (base do monorepo) → docker-compose → contracts → API → api-client → mobile → admin → CI.
+- **Concluído:** documentação inicial (planejamento, ADRs 001–012, este arquivo, README); sessão 00 (dúvidas D1–D16 respondidas no planejamento §5; diário em [`docs/DIARIO_SESSOES.md`](docs/DIARIO_SESSOES.md)); F0-01 (base do monorepo: pnpm 12 + Turborepo, Node 26, TypeScript 6.0, `packages/config`, lefthook + commitlint).
+- **Próximo:** sessão F0-02 (docker-compose) → contracts → API → api-client → mobile → admin → CI.
 - **Pendente fora do código:** staging (Supabase, Railway, Cloudflare Pages/R2, EAS `preview`) e proteção da `main` no GitHub, a cargo do Alexandre; arquivar `App_Upon`; informar a lista de categorias (D12, antes do S2) e a cidade do piloto (D4, antes do S4); marca e contas das lojas (D13, até o S6).
 - **Fluxo atual:** push direto na `main` permitido só durante a fundação; PR obrigatório depois que o CI estiver ativo.

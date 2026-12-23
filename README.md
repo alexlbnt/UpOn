@@ -14,12 +14,12 @@ Plataforma de cupons de desconto locais. Estabelecimentos publicam ofertas; cons
 
 ## Como rodar
 
-> Estes passos valem **a partir da conclusão da Fase 0**. Por enquanto o repositório só tem documentação: `package.json`, `.nvmrc`, `.env.example` e o `docker-compose.yml` ainda vão ser criados.
+> Estes passos valem **a partir da conclusão da Fase 0**. A base do monorepo já existe (`pnpm install`, `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build` funcionam); `.env.example`, o `docker-compose.yml` e os apps ainda vão ser criados.
 
 Requisitos: Node (versão em `.nvmrc`), pnpm via Corepack e Docker.
 
 ```bash
-corepack enable
+corepack enable   # no Windows, em terminal como administrador
 pnpm install
 cp .env.example .env
 docker compose -f infra/docker/docker-compose.yml up -d
