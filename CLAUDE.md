@@ -13,8 +13,8 @@ Fonte da verdade: [`docs/PLANEJAMENTO_UPON.md`](docs/PLANEJAMENTO_UPON.md) (requ
 
 ## Repositório
 
-- Remoto: **github.com/alexlbnt/UpOn**, branch principal `main`.
-- O repositório antigo (`alexlbnt/App_Upon`) **não** é base de código; só consulta pontual se o Alexandre pedir.
+- Remoto: **github.com/alexlbnt/UpOn** (**público**), branch principal `main`. Por ser público, nunca versionar segredo, nem em commit intermediário.
+- O repositório antigo (`alexlbnt/App_Upon`) **não** é base de código (será arquivado); só consulta pontual se o Alexandre pedir.
 
 ## Estrutura do monorepo
 
@@ -76,7 +76,7 @@ pnpm workspaces + Turborepo (ADR-001).
 ## Status atual
 
 - **Fase:** Fase 0 — Fundação (em andamento).
-- **Concluído:** documentação inicial (planejamento, ADRs 001–012, este arquivo, README).
-- **Próximo:** base do monorepo → docker-compose → contracts → API → api-client → mobile → admin → CI.
-- **Pendente fora do código:** staging (Supabase, Railway, Cloudflare Pages/R2, EAS `preview`) e proteção da `main` no GitHub, a cargo do Alexandre.
+- **Concluído:** documentação inicial (planejamento, ADRs 001–012, este arquivo, README); sessão 00 (dúvidas D1–D16 respondidas no planejamento §5; diário em [`docs/DIARIO_SESSOES.md`](docs/DIARIO_SESSOES.md)).
+- **Próximo:** sessão F0-01 (base do monorepo) → docker-compose → contracts → API → api-client → mobile → admin → CI.
+- **Pendente fora do código:** staging (Supabase, Railway, Cloudflare Pages/R2, EAS `preview`) e proteção da `main` no GitHub, a cargo do Alexandre; arquivar `App_Upon`; informar a lista de categorias (D12, antes do S2) e a cidade do piloto (D4, antes do S4); marca e contas das lojas (D13, até o S6).
 - **Fluxo atual:** push direto na `main` permitido só durante a fundação; PR obrigatório depois que o CI estiver ativo.

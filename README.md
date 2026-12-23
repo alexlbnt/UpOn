@@ -14,6 +14,8 @@ Plataforma de cupons de desconto locais. Estabelecimentos publicam ofertas; cons
 
 ## Como rodar
 
+> Estes passos valem **a partir da conclusão da Fase 0**. Por enquanto o repositório só tem documentação: `package.json`, `.nvmrc`, `.env.example` e o `docker-compose.yml` ainda vão ser criados.
+
 Requisitos: Node (versão em `.nvmrc`), pnpm via Corepack e Docker.
 
 ```bash

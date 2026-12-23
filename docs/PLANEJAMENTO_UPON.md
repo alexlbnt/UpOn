@@ -1,7 +1,7 @@
 # UPON — Planejamento de Implementação
 
 > Primeiro documento do repositório novo. Versão 0.1 (21/11/2026), **para revisão**. Nada foi implementado.
-> Referência: `ANALISE_UPON.md` (análise do repositório antigo `alexlbnt/App_Upon`, usado só como consulta).
+> Repositório: [`alexlbnt/UpOn`](https://github.com/alexlbnt/UpOn) (público). O repositório antigo `alexlbnt/App_Upon` será arquivado e serve só para consulta.
 
 **Decisões já tomadas (não reabrir sem motivo novo):**
 
@@ -1007,7 +1007,7 @@ flowchart LR
 
 **Ordem de criação**
 
-1. Repositório **privado** `upon` no GitHub; proteção da `main` (PR obrigatório, CI verde, sem push direto).
+1. Repositório **público** [`alexlbnt/UpOn`](https://github.com/alexlbnt/UpOn) no GitHub (D16); `alexlbnt/App_Upon` arquivado com link para o novo. Por ser público, segredos nunca entram no histórico (gitleaks no CI, `.env*` ignorado).
 2. Adicionar `docs/PLANEJAMENTO_UPON.md` (este documento) e `docs/adr/`.
 3. Base do monorepo: `pnpm-workspace.yaml`, `turbo.json`, `packages/config`, `.editorconfig`, `.gitignore` (com `node_modules`, `dist`, `.env*` desde o primeiro commit; erro A7 do projeto antigo), `.nvmrc`.
 4. `infra/docker/docker-compose.yml` (PostGIS, Redis, MinIO) + `.env.example`.
@@ -1015,8 +1015,10 @@ flowchart LR
 6. `apps/api` (esqueleto + health + Swagger + Prisma).
 7. Geração do OpenAPI → `packages/api-client`.
 8. `apps/mobile` e `apps/admin` (esqueletos consumindo `/health`).
-9. CI no GitHub Actions; depois CD para staging.
+9. CI no GitHub Actions; ativar a proteção da `main` (PR obrigatório, CI verde, sem push direto); depois CD para staging.
 10. Só então, as funcionalidades do Sprint 1.
+
+**Fluxo de git durante a fundação:** até o CI existir (sessão F0-09), commits vão direto na `main`. Com o CI ativo, a `main` fica protegida e toda mudança entra por PR, nos padrões abaixo.
 
 **Padrões**
 
@@ -1052,32 +1054,32 @@ flowchart LR
 
 ## 5. Dúvidas para o Alexandre
 
-Decisões de produto e negócio que precisam de resposta **antes** dos sprints indicados.
+Decisões de produto e negócio que precisam de resposta **antes** dos sprints indicados. Respostas registradas na sessão 00 (23/12/2026); "aceita a sugestão" significa que a coluna "Sugestão" vale como decisão.
 
-| # | Dúvida | Por que importa | Sugestão | Antes de |
-|---|---|---|---|---|
-| D1 | **Monetização**: grátis no início? Assinatura do lojista, cobrança por validação, destaque pago? | Define planos, limites e cobrança no modelo | Grátis no piloto; modelo definido com dados do piloto | F5 (o modelo já prevê `Merchant`) |
-| D2 | **Quem cadastra os estabelecimentos**: autocadastro com aprovação, ou só a equipe UPON convida? | Muda o onboarding do S2 | Autocadastro + aprovação do admin | S2 |
-| D3 | **Cupom pago** (o consumidor paga pelo cupom)? | Exigiria pagamento, nota fiscal e estorno | Não no MVP | F5 |
-| D4 | **Cidade(s) e bairro(s) do piloto** e quantos lojistas iniciais | Seed, cache por cidade, plano de lançamento | 1 cidade, 3–10 lojistas | S4 |
-| D5 | **Visitante navega sem login?** | Muda rotas públicas e cache | Sim; login só para resgatar | S1 |
-| D6 | **Estoque reservado no resgate** (RN09) ou só baixado na validação? E qual o prazo padrão para usar depois de resgatar? | Afeta justiça com o consumidor e "estoque preso" | Reservar no resgate, prazo padrão de 7 dias, configurável por oferta | S5 |
-| D7 | **Como o desconto é aplicado**: o caixa aplica manualmente no PDV dele (o UPON só registra)? Registrar o valor da compra é opcional ou obrigatório? | Escopo da validação e dos relatórios | Manual no PDV; valor da compra opcional | S5 |
-| D8 | **Login social** (Google/Apple) no MVP? | Apple exige "Sign in with Apple" se houver outro login social | Só e-mail no MVP; social na F3 | S1 |
-| D9 | **CPF ou telefone verificado** do consumidor? | Antifraude (contas em série) × atrito e LGPD | Não no MVP; telefone por SMS na F4 se o piloto mostrar abuso | S1 / F4 |
-| D10 | **Moderação de ofertas**: publicação direta ou aprovação prévia pelo admin? | Fluxo do S3 e carga de trabalho do admin | Direta para empresa aprovada, com suspensão posterior | S3 |
-| D11 | **Tipos de benefício**: percentual, valor fixo e brinde bastam? Haverá "leve X pague Y" ou "frete grátis"? | Modelo de `Offer` | Os três tipos; o resto como texto em "brinde/condição" | S3 |
-| D12 | **Categorias iniciais** (lista fixa definida por você) | Seed e filtros | Lista curta (8–12) | S2 |
-| D13 | **Marca e contas**: nome final, domínio, conta de desenvolvedor Apple ($99/ano) e Google, CNPJ/editora (Lopzzi Tech?) | Publicação nas lojas e e-mails | Providenciar já na Fase 0 (a Apple demora) | Fase 0 |
-| D14 | **Painel web do lojista também precisa de páginas públicas** (perfil da loja indexado no Google)? | Novo app com SEO (ADR-009) | Não no MVP | F5 |
-| D15 | **Equipe e prazo**: só você ou haverá colaboradores? Existe data-alvo para o piloto? | Ritmo dos sprints, processo de revisão | — | Fase 0 |
-| D16 | **Nome do repositório e visibilidade** (privado recomendado) e se o antigo será arquivado | Organização do GitHub e portfólio | `upon` privado; arquivar `App_Upon` com link para o novo | Fase 0 |
+| # | Dúvida | Por que importa | Sugestão | Antes de | Resposta |
+|---|---|---|---|---|---|
+| D1 | **Monetização**: grátis no início? Assinatura do lojista, cobrança por validação, destaque pago? | Define planos, limites e cobrança no modelo | Grátis no piloto; modelo definido com dados do piloto | F5 (o modelo já prevê `Merchant`) | Aceita a sugestão (23/12/2026): grátis no piloto; modelo definido com dados do piloto. |
+| D2 | **Quem cadastra os estabelecimentos**: autocadastro com aprovação, ou só a equipe UPON convida? | Muda o onboarding do S2 | Autocadastro + aprovação do admin | S2 | Aceita a sugestão (23/12/2026): autocadastro + aprovação do admin. |
+| D3 | **Cupom pago** (o consumidor paga pelo cupom)? | Exigiria pagamento, nota fiscal e estorno | Não no MVP | F5 | Aceita a sugestão (23/12/2026): sem cupom pago no MVP. |
+| D4 | **Cidade(s) e bairro(s) do piloto** e quantos lojistas iniciais | Seed, cache por cidade, plano de lançamento | 1 cidade, 3–10 lojistas | S4 | Aceita a sugestão (23/12/2026): 1 cidade, 3–10 lojistas. **Cidade e bairros a informar antes do S4.** |
+| D5 | **Visitante navega sem login?** | Muda rotas públicas e cache | Sim; login só para resgatar | S1 | Sim (23/12/2026): visitante navega sem login; login só para resgatar e favoritar. |
+| D6 | **Estoque reservado no resgate** (RN09) ou só baixado na validação? E qual o prazo padrão para usar depois de resgatar? | Afeta justiça com o consumidor e "estoque preso" | Reservar no resgate, prazo padrão de 7 dias, configurável por oferta | S5 | Aceita a sugestão (23/12/2026): reserva no resgate; prazo padrão de 7 dias, configurável por oferta. |
+| D7 | **Como o desconto é aplicado**: o caixa aplica manualmente no PDV dele (o UPON só registra)? Registrar o valor da compra é opcional ou obrigatório? | Escopo da validação e dos relatórios | Manual no PDV; valor da compra opcional | S5 | Aceita a sugestão (23/12/2026): desconto aplicado manualmente no PDV; valor da compra opcional. |
+| D8 | **Login social** (Google/Apple) no MVP? | Apple exige "Sign in with Apple" se houver outro login social | Só e-mail no MVP; social na F3 | S1 | Só e-mail no MVP (23/12/2026); Google e Apple na F3. |
+| D9 | **CPF ou telefone verificado** do consumidor? | Antifraude (contas em série) × atrito e LGPD | Não no MVP; telefone por SMS na F4 se o piloto mostrar abuso | S1 / F4 | Não no MVP (23/12/2026); telefone por SMS na F4 se o piloto mostrar abuso. |
+| D10 | **Moderação de ofertas**: publicação direta ou aprovação prévia pelo admin? | Fluxo do S3 e carga de trabalho do admin | Direta para empresa aprovada, com suspensão posterior | S3 | Aceita a sugestão (23/12/2026): publicação direta para empresa aprovada, com suspensão posterior. |
+| D11 | **Tipos de benefício**: percentual, valor fixo e brinde bastam? Haverá "leve X pague Y" ou "frete grátis"? | Modelo de `Offer` | Os três tipos; o resto como texto em "brinde/condição" | S3 | Aceita a sugestão (23/12/2026): percentual, valor fixo e brinde; o resto como texto em "brinde/condição". |
+| D12 | **Categorias iniciais** (lista fixa definida por você) | Seed e filtros | Lista curta (8–12) | S2 | Aceita a sugestão (23/12/2026): lista curta de 8–12. **Lista a informar antes do S2.** |
+| D13 | **Marca e contas**: nome final, domínio, conta de desenvolvedor Apple ($99/ano) e Google, CNPJ/editora (Lopzzi Tech?) | Publicação nas lojas e e-mails | Providenciar já na Fase 0 (a Apple demora) | Fase 0 | **Adiada** (23/12/2026): nome, domínio, contas Apple/Google e editora providenciados até o S6. Staging (F0-10) usa os subdomínios dos provedores. Risco: a aprovação da conta Apple pode levar semanas. |
+| D14 | **Painel web do lojista também precisa de páginas públicas** (perfil da loja indexado no Google)? | Novo app com SEO (ADR-009) | Não no MVP | F5 | Aceita a sugestão (23/12/2026): sem páginas públicas no MVP. |
+| D15 | **Equipe e prazo**: só você ou haverá colaboradores? Existe data-alvo para o piloto? | Ritmo dos sprints, processo de revisão | — | Fase 0 | Só o Alexandre, sem data-alvo (23/12/2026). Revisão de PR com IA + autorrevisão com checklist. |
+| D16 | **Nome do repositório e visibilidade** (privado recomendado) e se o antigo será arquivado | Organização do GitHub e portfólio | `upon` privado; arquivar `App_Upon` com link para o novo | Fase 0 | `alexlbnt/UpOn`, **público** (23/12/2026); `App_Upon` arquivado com link para o novo. |
 
 ---
 
 ## 6. Lições do projeto antigo
 
-| Problema no `App_Upon` (ver `ANALISE_UPON.md`) | Como este plano evita |
+| Problema no `App_Upon` | Como este plano evita |
 |---|---|
 | Login sem validação; sessão = `"true"` no AsyncStorage (A1) | ADR-006: auth real, tokens no SecureStore, testes obrigatórios |
 | Telas inacessíveis por navegador não montado; navegação `any` (A2, M8) | Expo Router com rotas tipadas e grupos protegidos; E2E com Maestro |
