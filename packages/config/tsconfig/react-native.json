@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "display": "UPON — React Native (app Expo)",
+  "extends": "./base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM"],
+    "jsx": "react-native",
+    "customConditions": ["react-native"],
+    "noEmit": true,
+    "declaration": false,
+    "declarationMap": false
+  }
+}
