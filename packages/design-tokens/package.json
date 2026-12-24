@@ -1,0 +1,34 @@
+{
+  "name": "@upon/design-tokens",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cores, espaçamentos, raios e tipografia (paleta provisória).",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./tailwind-preset": {
+      "types": "./dist/tailwind-preset.d.ts",
+      "default": "./dist/tailwind-preset.js"
+    },
+    "./theme.css": "./dist/theme.css"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/write-theme-css.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@upon/config": "workspace:*",
+    "eslint": "^10.17.0",
+    "typescript": "6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
