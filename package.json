@@ -9,6 +9,8 @@
   "scripts": {
     "prepare": "lefthook install",
     "dev": "turbo run dev",
+    "infra:up": "docker compose --env-file .env -f infra/docker/docker-compose.yml up -d --wait postgres redis storage && docker compose --env-file .env -f infra/docker/docker-compose.yml run --rm storage-init",
+    "infra:down": "docker compose -f infra/docker/docker-compose.yml down",
     "build": "turbo run build",
     "lint": "turbo run lint lint:root",
     "lint:root": "eslint --no-warn-ignored *.mjs",
