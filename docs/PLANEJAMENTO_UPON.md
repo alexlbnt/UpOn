@@ -371,7 +371,7 @@ upon/
 │   ├── design-tokens/     # Cores, espaçamentos e tipografia (Tailwind web + NativeWind mobile)
 │   └── config/            # tsconfig, ESLint, Prettier, Vitest base
 ├── infra/
-│   ├── docker/            # Dockerfile da API, docker-compose de dev (postgis, redis, minio)
+│   ├── docker/            # Dockerfile da API, docker-compose de dev (postgis, redis, rustfs)
 │   └── scripts/
 ├── docs/
 │   ├── PLANEJAMENTO_UPON.md
@@ -820,7 +820,7 @@ GET    /v1/admin/merchants?status=PENDING         POST /v1/admin/merchants/{id}/
 | Necessidade | Recomendação | Alternativa | Trade-off |
 |---|---|---|---|
 | API e worker | **Railway** (Docker, Redis gerenciado, ambientes por branch) | Render / Fly.io | Render é parecido e mais estável em preço; Fly tem melhor presença regional (GRU), com mais operação |
-| Containers | Dockerfile multi-stage único; `docker-compose` de dev com `postgis/postgis`, `redis`, `minio` (simula o R2) | — | — |
+| Containers | Dockerfile multi-stage único; `docker-compose` de dev com `postgis/postgis`, `redis`, `rustfs` (simula o R2; ADR-013) | — | — |
 | Ambientes | **dev** (local) · **staging** (Supabase, Railway e Pages próprios; EAS canal `preview`) · **prod** | — | Staging com dados fictícios, nunca cópia de produção |
 | CI | **GitHub Actions** + cache do Turborepo: lint → typecheck → test → build → checagem do OpenAPI | — | — |
 | CD | merge na `main` → staging automático (API, painel, EAS Update `preview`); tag `vX.Y.Z` → produção com aprovação manual; `prisma migrate deploy` como etapa de release | — | — |
@@ -858,6 +858,7 @@ GET    /v1/admin/merchants?status=PENDING         POST /v1/admin/merchants/{id}/
 | **010 — Redis + BullMQ** | Jobs de expiração, e-mail, push, idempotência e rate limit | Um Redis gerenciado para filas e cache (bancos lógicos ou prefixos separados) | ✅ Um componente resolve vários problemas · ⚠️ Redis vira dependência crítica (monitorar; a API degrada sem cache, mas não perde dados) |
 | **011 — Imagens no R2 com upload pré-assinado** | Evitar tráfego de imagem pela API | API emite URL pré-assinada; o cliente envia direto; um job valida e gera variações | ✅ API leve, CDN barata · ⚠️ Limpeza de uploads órfãos (job) |
 | **012 — Convenções de dados** | O app antigo tinha datas em texto e ids misturados | UUID v7; `timestamptz` UTC; dinheiro em centavos; enums no banco | ✅ Consultas e relatórios corretos · ⚠️ Conversões na exibição |
+| **013 — RustFS em dev** | As imagens do MinIO deixaram de ser distribuídas | RustFS no `docker-compose` de dev; R2 continua em staging e produção | ✅ Só API S3 padrão · ⚠️ Projeto mais novo; validar o upload também no R2 |
 
 ---
 
@@ -906,7 +907,7 @@ flowchart LR
 | Tarefa | Est. |
 |---|:-:|
 | Criar o repositório, pnpm workspaces, Turborepo, `packages/config` (tsconfig, ESLint, Prettier), lefthook, commitlint | M |
-| `docker-compose` de dev (PostGIS, Redis, MinIO) + `.env.example` | P |
+| `docker-compose` de dev (PostGIS, Redis, RustFS) + `.env.example` | P |
 | Esqueleto da API: Nest + Fastify, config validada, pino, filtro Problem Details, health checks, Swagger | M |
 | Prisma + primeira migration (User, Session) + seed fictício | P |
 | `packages/contracts` + geração do OpenAPI + Orval → `packages/api-client` | M |
@@ -914,7 +915,7 @@ flowchart LR
 | Esqueleto do painel: Vite, TanStack Router/Query, shadcn/ui, layout autenticado | M |
 | CI (lint, typecheck, test, build, checagem do OpenAPI, gitleaks) | M |
 | Staging: Supabase, Railway (api + worker + Redis), Cloudflare Pages, R2, domínio, EAS `preview` | M |
-| ADRs 001–012 em `docs/adr/` | P |
+| ADRs 001–013 em `docs/adr/` | P |
 
 **Pronto quando:** um PR de exemplo passa no CI e faz deploy em staging; `GET /health/ready` responde em staging; o app de staging abre num aparelho físico e mostra a versão da API.
 
@@ -1010,7 +1011,7 @@ flowchart LR
 1. Repositório **público** [`alexlbnt/UpOn`](https://github.com/alexlbnt/UpOn) no GitHub (D16); `alexlbnt/App_Upon` arquivado com link para o novo. Por ser público, segredos nunca entram no histórico (gitleaks no CI, `.env*` ignorado).
 2. Adicionar `docs/PLANEJAMENTO_UPON.md` (este documento) e `docs/adr/`.
 3. Base do monorepo: `pnpm-workspace.yaml`, `turbo.json`, `packages/config`, `.editorconfig`, `.gitignore` (com `node_modules`, `dist`, `.env*` desde o primeiro commit; erro A7 do projeto antigo), `.nvmrc`.
-4. `infra/docker/docker-compose.yml` (PostGIS, Redis, MinIO) + `.env.example`.
+4. `infra/docker/docker-compose.yml` (PostGIS, Redis, RustFS) + `.env.example`.
 5. `packages/contracts` (erros, enums, primeiros schemas de auth).
 6. `apps/api` (esqueleto + health + Swagger + Prisma).
 7. Geração do OpenAPI → `packages/api-client`.

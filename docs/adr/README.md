@@ -17,5 +17,6 @@ Para mudar uma decisão aceita, crie um ADR novo que a substitua (status `substi
 | [010](010-redis-bullmq.md) | Redis + BullMQ para filas, jobs e cache | aceito |
 | [011](011-imagens-r2-upload-preassinado.md) | Imagens no Cloudflare R2 com upload pré-assinado | aceito |
 | [012](012-convencoes-de-dados.md) | Convenções de dados | aceito |
+| [013](013-rustfs-storage-dev.md) | RustFS como storage S3 em desenvolvimento (no lugar do MinIO do ADR-011) | aceito |
 
 Modelo para novos ADRs: Status · Data · Referência · Contexto · Decisão · Alternativas consideradas · Consequências.

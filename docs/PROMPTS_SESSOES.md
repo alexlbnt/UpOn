@@ -354,7 +354,7 @@ Escopo:
 Pronto quando: US09 atendida pela API; o teste de remoção imediata passa.
 ```
 
-### S2-04 — Upload de imagens (R2 e MinIO)
+### S2-04 — Upload de imagens (R2 e RustFS)
 
 ```text
 Sessão S2-04 — Mídia. Siga o protocolo de docs/PROMPTS_SESSOES.md.
@@ -362,7 +362,7 @@ Leia: PLANEJAMENTO §3.4 (Imagens); ADR-011 e ADR-010.
 Objetivo: upload direto com URL pré-assinada e pós-processamento no worker.
 Escopo:
 - Migration: Media (chave, tipo, dimensões, dono, status PENDING/READY/REJECTED).
-- POST /v1/media/upload-url (valida tipo e tamanho, escopo da empresa) → URL pré-assinada S3-compatível (MinIO em dev, R2 em staging).
+- POST /v1/media/upload-url (valida tipo e tamanho, escopo da empresa) → URL pré-assinada S3-compatível (RustFS em dev, R2 em staging).
 - Primeiro uso real do BullMQ: fila de mídia no worker que valida o arquivo e gera variações (sharp); job de limpeza de uploads órfãos (cron).
 - Bull Board protegido (só admin, só fora de prod, ou atrás de auth).
 - Associar logo e fotos às unidades.
