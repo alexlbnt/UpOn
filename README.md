@@ -14,7 +14,7 @@ Plataforma de cupons de desconto locais. Estabelecimentos publicam ofertas; cons
 
 ## Como rodar
 
-> Estes passos valem **a partir da conclusão da Fase 0**. A base do monorepo já existe (`pnpm install`, `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build` funcionam); `.env.example`, o `docker-compose.yml` e os apps ainda vão ser criados.
+> Estes passos valem **a partir da conclusão da Fase 0**. A base do monorepo já existe (`pnpm install`, `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build` funcionam); a infraestrutura local também (`pnpm infra:up`); os apps ainda vão ser criados.
 
 Requisitos: Node (versão em `.nvmrc`), pnpm via Corepack e Docker.
 
@@ -22,9 +22,21 @@ Requisitos: Node (versão em `.nvmrc`), pnpm via Corepack e Docker.
 corepack enable   # no Windows, em terminal como administrador
 pnpm install
 cp .env.example .env
-docker compose -f infra/docker/docker-compose.yml up -d
+pnpm infra:up     # Postgres, Redis e storage; termina quando tudo está saudável
 pnpm dev
 ```
+
+### Infraestrutura local
+
+| Serviço | Endereço padrão | Acesso (só dev) |
+|---|---|---|
+| PostgreSQL 17 + PostGIS | `localhost:5433` | banco, usuário e senha `upon` |
+| Redis | `localhost:6379` | sem senha |
+| Storage S3 (RustFS, simula o R2) | `localhost:9000` · console em `localhost:9001` | `upon-dev` / `upon-dev-secret`, bucket `upon-media` |
+
+- `pnpm infra:down` para tudo e **mantém** os dados. Para apagá-los: `docker compose -f infra/docker/docker-compose.yml down -v`.
+- Portas e credenciais são configuráveis no `.env`. No comando direto do Docker, passe `--env-file .env`; sem isso, valem os padrões.
+- As extensões (`postgis`, `unaccent`, `pg_trgm`) são criadas só na primeira subida, com o volume vazio.
 
 ## Documentação
 
