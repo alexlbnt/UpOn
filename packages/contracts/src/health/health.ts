@@ -1,0 +1,14 @@
+import { z } from 'zod';
+
+export const healthStatusSchema = z.enum(['ok', 'error']);
+export type HealthStatus = z.infer<typeof healthStatusSchema>;
+
+/** Resposta de `/health/live` e `/health/ready`. */
+export const healthResponseSchema = z.object({
+  status: healthStatusSchema,
+  /** Versão da API. */
+  version: z.string().min(1),
+  /** Estado de cada dependência (banco, Redis). Só no `ready`. */
+  checks: z.record(z.string(), healthStatusSchema).optional(),
+});
+export type HealthResponse = z.infer<typeof healthResponseSchema>;
