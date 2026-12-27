@@ -34,11 +34,11 @@ class TestModule {}
 
 let app: NestFastifyApplication;
 
-async function start(checks: ReadinessCheck[] = []) {
-  const moduleRef = await Test.createTestingModule({ imports: [TestModule] })
-    .overrideProvider(READINESS_CHECKS)
-    .useValue(checks)
-    .compile();
+/** Com `null`, valem as dependências reais do app. */
+async function start(checks: ReadinessCheck[] | null = []) {
+  const builder = Test.createTestingModule({ imports: [TestModule] });
+  if (checks) builder.overrideProvider(READINESS_CHECKS).useValue(checks);
+  const moduleRef = await builder.compile();
   app = moduleRef.createNestApplication<NestFastifyApplication>(createHttpAdapter());
   await configureApp(app);
   await app.init();
@@ -69,6 +69,13 @@ describe('health', () => {
     expect(res.statusCode).toBe(503);
     expect(res.json()).toMatchObject({ status: 'error', checks: { database: 'error' } });
     expect((await app.inject('/v1/health/live')).statusCode).toBe(200);
+  });
+
+  it('sobe com o banco inacessível, e o ready acusa', async () => {
+    await start(null);
+    const res = await app.inject('/v1/health/ready');
+    expect(res.statusCode).toBe(503);
+    expect(res.json()).toMatchObject({ status: 'error', checks: { database: 'error' } });
   });
 });
 
