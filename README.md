@@ -14,7 +14,7 @@ Plataforma de cupons de desconto locais. Estabelecimentos publicam ofertas; cons
 
 ## Como rodar
 
-> Estes passos valem **a partir da conclusão da Fase 0**. A base do monorepo já existe (`pnpm install`, `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build` funcionam); a infraestrutura local também (`pnpm infra:up`); os apps ainda vão ser criados.
+> Estes passos valem **a partir da conclusão da Fase 0**. A base do monorepo já existe (`pnpm install`, `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build` funcionam); a infraestrutura local (`pnpm infra:up`) e o esqueleto da API (`pnpm --filter @upon/api dev`) também; o app e o painel ainda vão ser criados.
 
 Requisitos: Node (versão em `.nvmrc`), pnpm via Corepack e Docker.
 
