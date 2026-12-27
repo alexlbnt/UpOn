@@ -23,6 +23,8 @@ corepack enable   # no Windows, em terminal como administrador
 pnpm install
 cp .env.example .env
 pnpm infra:up     # Postgres, Redis e storage; termina quando tudo está saudável
+pnpm --filter @upon/api prisma:migrate   # cria as tabelas
+pnpm --filter @upon/api db:seed          # usuários fictícios
 pnpm dev
 ```
 
