@@ -23,7 +23,8 @@ RUN pnpm install --frozen-lockfile --ignore-scripts --filter "@upon/api..."
 COPY packages/config packages/config
 COPY packages/contracts packages/contracts
 COPY apps/api apps/api
-RUN pnpm --filter "@upon/api..." --if-present run build \
+RUN pnpm --filter @upon/api prisma:generate \
+  && pnpm --filter "@upon/api..." --if-present run build \
   && pnpm --filter @upon/api deploy --prod --legacy --ignore-scripts /out
 
 FROM node:26-trixie-slim AS runtime
