@@ -1,0 +1,9 @@
+{
+  "extends": "@upon/config/tsconfig/node.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
+  },
+  "include": ["src", "test"]
+}

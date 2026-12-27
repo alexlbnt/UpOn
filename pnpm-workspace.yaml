@@ -5,3 +5,13 @@ packages:
 # pnpm 11+: scripts de instalação de dependências só rodam se liberados aqui.
 allowBuilds:
   lefthook: true
+  # Só telemetria de instalação (vem do swagger-ui-dist).
+  '@scarf/scarf': false
+
+overrides:
+  # O nestjs-zod 5.6.0 funciona com o Nest 12, mas ainda não o declara. Remover quando sair o suporte
+  # oficial: https://github.com/BenLorantfy/nestjs-zod/issues/515
+  'nestjs-zod>@nestjs/common:peer': ^12.0.0
+  'nestjs-zod>@nestjs/swagger:peer': ^12.0.0
+  # Peer opcional que só o Nest CLI traz, na versão 5; o recurso que o usa não faz parte do `nest start`.
+  '@angular-devkit/core>chokidar:peer': ^5.0.0 || ^6.0.0

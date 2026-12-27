@@ -1,0 +1,14 @@
+import 'reflect-metadata';
+
+import { NestFactory } from '@nestjs/core';
+import { Logger } from 'nestjs-pino';
+
+import { WorkerModule } from './worker.module.js';
+
+const app = await NestFactory.createApplicationContext(WorkerModule, { bufferLogs: true });
+const logger = app.get(Logger);
+app.useLogger(logger);
+// Mesmo motivo do main.ts: PID 1 no container.
+app.enableShutdownHooks(undefined, { useProcessExit: true });
+
+logger.log('Worker iniciado');

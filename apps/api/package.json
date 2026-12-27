@@ -1,0 +1,49 @@
+{
+  "name": "@upon/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "API do UPON (NestJS + Fastify), com processos HTTP e worker.",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "predev": "pnpm --filter \"@upon/api^...\" build",
+    "dev": "nest start --watch --entryFile main",
+    "predev:worker": "pnpm --filter \"@upon/api^...\" build",
+    "dev:worker": "nest start --watch --entryFile worker",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "start:worker": "node dist/worker.js",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fastify/helmet": "^13.2.1",
+    "@fastify/static": "^10.1.12",
+    "@nestjs/common": "^12.7.6",
+    "@nestjs/config": "^12.1.2",
+    "@nestjs/core": "^12.7.6",
+    "@nestjs/platform-fastify": "^12.7.6",
+    "@nestjs/swagger": "^12.2.0",
+    "@upon/contracts": "workspace:*",
+    "fastify": "^5.12.10",
+    "nestjs-pino": "^5.3.2",
+    "nestjs-zod": "^5.6.0",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^12.1.0",
+    "@nestjs/testing": "^12.7.6",
+    "@types/node": "^26.6.12",
+    "@upon/config": "workspace:*",
+    "eslint": "^10.17.0",
+    "typescript": "6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
