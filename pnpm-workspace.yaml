@@ -5,6 +5,9 @@ packages:
 # pnpm 11+: scripts de instalação de dependências só rodam se liberados aqui.
 allowBuilds:
   lefthook: true
+  # Baixam o schema engine, usado pelo `prisma migrate`.
+  prisma: true
+  '@prisma/engines': true
   # Só telemetria de instalação (vem do swagger-ui-dist).
   '@scarf/scarf': false
 

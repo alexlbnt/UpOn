@@ -8,7 +8,7 @@
     "dist"
   ],
   "scripts": {
-    "predev": "pnpm --filter \"@upon/api^...\" build",
+    "predev": "pnpm --filter \"@upon/api^...\" build && pnpm prisma:generate",
     "dev": "nest start --watch --entryFile main",
     "predev:worker": "pnpm --filter \"@upon/api^...\" build",
     "dev:worker": "nest start --watch --entryFile worker",
@@ -17,7 +17,12 @@
     "start:worker": "node dist/worker.js",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:deploy": "prisma migrate deploy",
+    "db:seed": "node prisma/seed.ts",
+    "db:reset": "node prisma/check-local.ts && prisma migrate reset && pnpm db:seed"
   },
   "dependencies": {
     "@fastify/helmet": "^13.2.1",
@@ -27,6 +32,8 @@
     "@nestjs/core": "^12.7.6",
     "@nestjs/platform-fastify": "^12.7.6",
     "@nestjs/swagger": "^12.2.0",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "@upon/contracts": "workspace:*",
     "fastify": "^5.12.10",
     "nestjs-pino": "^5.3.2",
@@ -43,6 +50,7 @@
     "@types/node": "^26.6.12",
     "@upon/config": "workspace:*",
     "eslint": "^10.17.0",
+    "prisma": "^7.10.1",
     "typescript": "6.0.3",
     "vitest": "^5.1.2"
   }

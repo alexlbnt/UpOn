@@ -1,0 +1,80 @@
+// Modelo de dados (planejamento §2.5, ADR-004 e ADR-012).
+// - Ids UUID v7, gerados pelo client do Prisma. SQL bruto precisa informar o id.
+// - Datas em `timestamptz`, sempre em UTC.
+// - Enums iguais aos de `@upon/contracts` (conferido em src/infra/prisma/enums.test.ts).
+// - Tabelas e colunas em snake_case, via @@map e @map.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "ts"
+  // Consultas PostGIS tipadas. Como usar: README da API.
+  previewFeatures     = ["typedSql"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PlatformRole {
+  NONE
+  PLATFORM_ADMIN
+  PLATFORM_SUPPORT
+
+  @@map("platform_role")
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  DELETED
+
+  @@map("user_status")
+}
+
+enum SessionClient {
+  MOBILE
+  WEB
+
+  @@map("session_client")
+}
+
+model User {
+  id              String       @id @default(uuid(7)) @db.Uuid
+  /// Sempre em minúsculas: a migration tem CHECK (email = lower(email)).
+  email           String       @unique
+  emailVerifiedAt DateTime?    @map("email_verified_at") @db.Timestamptz(3)
+  /// Argon2id (S1-01).
+  passwordHash    String       @map("password_hash")
+  name            String
+  phone           String?
+  platformRole    PlatformRole @default(NONE) @map("platform_role")
+  status          UserStatus   @default(ACTIVE)
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// Exclusão lógica.
+  deletedAt       DateTime?    @map("deleted_at") @db.Timestamptz(3)
+
+  sessions Session[]
+
+  @@map("users")
+}
+
+model Session {
+  id               String        @id @default(uuid(7)) @db.Uuid
+  userId           String        @map("user_id") @db.Uuid
+  /// Comum a todas as rotações de um mesmo login. Reuso de refresh revoga a família inteira.
+  familyId         String        @map("family_id") @db.Uuid
+  /// SHA-256 do refresh token. O valor original nunca é gravado.
+  refreshTokenHash String        @unique @map("refresh_token_hash")
+  client           SessionClient
+  expiresAt        DateTime      @map("expires_at") @db.Timestamptz(3)
+  rotatedAt        DateTime?     @map("rotated_at") @db.Timestamptz(3)
+  revokedAt        DateTime?     @map("revoked_at") @db.Timestamptz(3)
+  userAgent        String?       @map("user_agent")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("sessions")
+}

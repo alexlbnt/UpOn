@@ -10,3 +10,4 @@ coverage/
 .expo/
 docs/api/openapi.json
 packages/api-client/src/generated/
+apps/api/src/generated/

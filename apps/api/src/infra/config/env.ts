@@ -17,6 +17,13 @@ const corsOriginsSchema = z
   )
   .pipe(z.array(originSchema).min(1, { error: 'informe ao menos uma origem' }));
 
+/** Aceita só URL do Postgres. A mensagem nunca repete o valor, que tem a senha. */
+const postgresUrlSchema = z
+  .string()
+  .refine((value) => /^postgres(ql)?:$/.test(URL.parse(value)?.protocol ?? ''), {
+    error: 'use uma URL postgresql://',
+  });
+
 const workerShape = {
   NODE_ENV: nodeEnvSchema,
   /** Ambiente de publicação. Staging também roda com `NODE_ENV=production`. */
@@ -41,6 +48,8 @@ export const apiEnvSchema = z
     ...workerShape,
     PORT: z.string().regex(/^\d+$/).transform(Number).pipe(z.int().min(1).max(65535)),
     CORS_ORIGINS: corsOriginsSchema,
+    /** Conexão da API: em staging e produção, o pooler. As migrations usam a `DIRECT_URL`. */
+    DATABASE_URL: postgresUrlSchema,
   })
   .transform(withAppEnv);
 export type ApiEnv = z.infer<typeof apiEnvSchema>;

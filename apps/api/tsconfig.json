@@ -3,7 +3,9 @@
   "compilerOptions": {
     "noEmit": true,
     "experimentalDecorators": true,
-    "emitDecoratorMetadata": true
+    "emitDecoratorMetadata": true,
+    // O client gerado e os scripts de prisma/ importam com `.ts`, para o Node rodar sem build.
+    "rewriteRelativeImportExtensions": true
   },
-  "include": ["src", "test"]
+  "include": ["src", "test", "prisma", "prisma.config.ts"]
 }

@@ -10,6 +10,9 @@ coverage/
 .turbo/
 *.tsbuildinfo
 
+# Client do Prisma (gerado por `prisma generate`)
+apps/api/src/generated/
+
 # Expo / React Native
 .expo/
 .expo-shared/

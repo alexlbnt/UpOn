@@ -6,6 +6,7 @@ const valid = {
   NODE_ENV: 'production',
   PORT: '3000',
   CORS_ORIGINS: 'https://painel.example.com, http://localhost:5173',
+  DATABASE_URL: 'postgresql://upon:upon@localhost:5433/upon',
 };
 
 describe('parseEnv', () => {
@@ -16,6 +17,7 @@ describe('parseEnv', () => {
       LOG_LEVEL: 'info',
       PORT: 3000,
       CORS_ORIGINS: ['https://painel.example.com', 'http://localhost:5173'],
+      DATABASE_URL: valid.DATABASE_URL,
     });
   });
 
@@ -26,7 +28,7 @@ describe('parseEnv', () => {
 
   it('lista todas as variáveis ausentes de uma vez', () => {
     expect(() => parseEnv(apiEnvSchema, {})).toThrow(
-      /NODE_ENV: variável obrigatória ausente\n.*PORT: .*ausente\n.*CORS_ORIGINS: .*ausente/,
+      /NODE_ENV: variável obrigatória ausente\n.*PORT: .*ausente\n.*CORS_ORIGINS: .*ausente\n.*DATABASE_URL: .*ausente/,
     );
   });
 
@@ -37,6 +39,8 @@ describe('parseEnv', () => {
     ['CORS_ORIGINS', '*'],
     ['CORS_ORIGINS', 'https://painel.example.com/'],
     ['APP_ENV', 'homolog'],
+    ['DATABASE_URL', ''],
+    ['DATABASE_URL', 'mysql://localhost/upon'],
   ])('recusa %s=%j', (name, value) => {
     expect(() => parseEnv(apiEnvSchema, { ...valid, [name]: value })).toThrow(name);
   });
@@ -47,7 +51,7 @@ describe('parseEnv', () => {
     );
   });
 
-  it('o worker não exige porta nem CORS', () => {
+  it('o worker não exige porta, CORS nem banco', () => {
     expect(parseEnv(workerEnvSchema, { NODE_ENV: 'production' }).APP_ENV).toBe('production');
   });
 });

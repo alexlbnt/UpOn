@@ -6,11 +6,12 @@ import { ProblemDetailsFilter } from './common/filters/problem-details.filter.js
 import { configModule } from './infra/config/config.module.js';
 import { apiEnvSchema } from './infra/config/env.js';
 import { loggerModule } from './infra/logger/logger.module.js';
+import { PrismaModule } from './infra/prisma/prisma.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 
 /** Módulo raiz do processo HTTP. */
 @Module({
-  imports: [configModule(apiEnvSchema), loggerModule('api'), HealthModule],
+  imports: [configModule(apiEnvSchema), loggerModule('api'), PrismaModule, HealthModule],
   providers: [
     { provide: APP_FILTER, useClass: ProblemDetailsFilter },
     { provide: APP_PIPE, useClass: ZodValidationPipe },
