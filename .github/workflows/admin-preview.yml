@@ -1,0 +1,58 @@
+# Preview do painel por PR, apontando para a API de staging. O endereço aparece no próprio PR
+# (https://pr-<número>.<projeto>.pages.dev). Desligado até STAGING_ENABLED valer `true`.
+name: Admin preview
+
+on:
+  pull_request:
+    paths:
+      - apps/admin/**
+      - packages/**
+      - pnpm-lock.yaml
+      - .github/workflows/admin-preview.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: admin-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  admin-preview:
+    # PR de fork e do Dependabot não recebe segredos.
+    if: >-
+      vars.STAGING_ENABLED == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: preview
+      url: https://pr-${{ github.event.pull_request.number }}.${{ vars.PAGES_PROJECT }}.pages.dev
+    env:
+      TURBO_TELEMETRY_DISABLED: 1
+      WRANGLER_VERSION: 4.177.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Compilar o painel
+        env:
+          VITE_API_URL: ${{ vars.API_URL }}
+          CF_PAGES: 1
+        run: pnpm exec turbo run build --filter=@upon/admin
+      - name: Publicar o preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          PAGES_PROJECT: ${{ vars.PAGES_PROJECT }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          npx --yes "wrangler@$WRANGLER_VERSION" pages deploy apps/admin/dist \
+            --project-name "$PAGES_PROJECT" --branch "pr-$PR_NUMBER"
