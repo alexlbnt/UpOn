@@ -1,0 +1,40 @@
+{
+  "name": "@upon/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cliente da API e hooks do TanStack Query, gerados do OpenAPI pelo Orval.",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@upon/contracts": "workspace:*"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "^5.109.0",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tanstack/react-query": "^5.109.0",
+    "@types/react": "^19.3.4",
+    "@upon/config": "workspace:*",
+    "eslint": "^10.17.0",
+    "orval": "^8.57.0",
+    "react": "^19.3.1",
+    "typescript": "6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -13,6 +13,9 @@ coverage/
 # Client do Prisma (gerado por `prisma generate`)
 apps/api/src/generated/
 
+# Pasta temporária do `pnpm api:check`
+packages/api-client/src/generated-check/
+
 # Expo / React Native
 .expo/
 .expo-shared/

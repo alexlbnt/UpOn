@@ -1,6 +1,10 @@
 # Normaliza tudo para LF no repositório e no checkout (inclusive no Windows).
 * text=auto eol=lf
 
+# Gerados por `pnpm api:generate`: versionados, mas recolhidos no diff do GitHub.
+docs/api/openapi.json linguist-generated=true
+packages/api-client/src/generated/** linguist-generated=true
+
 *.png binary
 *.jpg binary
 *.jpeg binary
