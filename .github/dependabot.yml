@@ -1,0 +1,16 @@
+# Só GitHub Actions. As dependências do monorepo são atualizadas à mão, porque as do app precisam
+# seguir o SDK do Expo (planejamento, R12).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Sao_Paulo
+    commit-message:
+      # Tem de passar no commitlint, que também valida o título do PR.
+      prefix: chore(repo)
+    groups:
+      actions:
+        patterns: ['*']
