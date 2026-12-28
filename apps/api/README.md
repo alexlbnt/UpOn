@@ -18,7 +18,8 @@ src/
 ├── main.ts · app.module.ts        # processo HTTP
 ├── worker.ts · worker.module.ts   # processo worker
 ├── configure-app.ts               # prefixo /v1, Helmet, CORS, X-Request-Id, /docs (usado também nos e2e)
-├── swagger.ts                     # documento OpenAPI
+├── swagger.ts                     # documento OpenAPI (usado no /docs e no openapi.json)
+├── openapi.ts                     # gera o documento sem servidor nem banco (`pnpm api:generate`)
 ├── common/                        # transversal ao HTTP: errors, filters, http; guards, interceptors e decorators
 ├── infra/                         # recursos técnicos sem regra de negócio: config, logger, prisma; depois Redis…
 ├── generated/                     # client do Prisma, fora do git (`prisma:generate`)
@@ -40,6 +41,7 @@ src/
 ## Padrões
 
 - **Entrada e saída:** o `ZodValidationPipe` é global; receba um DTO `createZodDto(schema)`. Na saída, `@ZodResponse` valida a resposta e gera o OpenAPI. Os schemas ficam em `@upon/contracts`.
+- **Contrato:** mudou rota, DTO ou schema, rode `pnpm api:generate` na raiz e versione o resultado. O nome do controller e do método vira o nome do hook (`HealthController.live` → `useHealthLive`), então renomeá-los quebra o app e o painel. Problem Details já é a resposta de erro padrão de toda rota.
 - **Erros:** o filtro global responde `application/problem+json`. Validação vira 422 com `errors[]`. Erros 5xx nunca mostram a mensagem interna: o detalhe só vai para o log.
 - **`X-Request-Id`:** aceita o recebido se tiver de 8 a 64 letras, números, `-` ou `_`; senão, gera um UUID. É o `req.id` dos logs.
 - **Logs:** JSON (pino). `authorization`, `cookie`, `password`, `accessToken` e `refreshToken` são ocultados até dois níveis de profundidade. Mesmo assim, não registre corpos inteiros.

@@ -12,6 +12,9 @@ import { sendProblem } from './common/http/send-problem.js';
 import type { ApiEnv } from './infra/config/env.js';
 import { buildOpenApiDocument } from './swagger.js';
 
+/** Versão da API na URL (planejamento §2.8). */
+export const GLOBAL_PREFIX = 'v1';
+
 export const createHttpAdapter = () =>
   new FastifyAdapter({
     genReqId: resolveRequestId,
@@ -28,7 +31,7 @@ export async function configureApp(app: NestFastifyApplication): Promise<void> {
   const config = app.get<ConfigService<ApiEnv, true>>(ConfigService);
 
   app.useLogger(app.get(Logger));
-  app.setGlobalPrefix('v1');
+  app.setGlobalPrefix(GLOBAL_PREFIX);
 
   app
     .getHttpAdapter()
