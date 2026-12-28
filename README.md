@@ -43,5 +43,6 @@ pnpm dev
 ## Documentação
 
 - [Planejamento](docs/PLANEJAMENTO_UPON.md) — requisitos, arquitetura e plano de implementação
+- [Operação](docs/OPERACAO.md) — ambientes, deploy, variáveis e custos
 - [ADRs](docs/adr/) — decisões de arquitetura
 - [CLAUDE.md](CLAUDE.md) — regras do repositório e status atual

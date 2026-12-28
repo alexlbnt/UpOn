@@ -37,6 +37,18 @@ Variáveis em `.env` nesta pasta (modelo em `.env.example`); o `.env` da raiz n�
 
 O Sentry fica desligado em dev e sem DSN.
 
+## Builds e updates (EAS)
+
+Perfis em `eas.json`, cada um com o canal de mesmo nome. Setup e comandos em [`docs/OPERACAO.md`](../../docs/OPERACAO.md).
+
+| Perfil | Para quê |
+|---|---|
+| `development` | Dev build, no lugar do Expo Go: depois de instalado, rode `pnpm --filter @upon/mobile dev:client` |
+| `preview` | APK interno, ligado à API de staging. Recebe um update a cada merge na `main` |
+| `production` | Lojas (ainda sem uso) |
+
+O `runtimeVersion` é o fingerprint da parte nativa. Mudou dependência ou config nativa? Os updates novos não chegam aos builds antigos: gere outro build.
+
 ## Dependências (pnpm e monorepo)
 
 - Instale sempre com `pnpm exec expo install <pacote>` nesta pasta. Confira com `pnpm --filter @upon/mobile run doctor`.

@@ -1,0 +1,37 @@
+# Produção: tag vX.Y.Z, com aprovação manual no ambiente `production` do GitHub. PREPARADO, ainda sem
+# uso: não há contas de produção. Desligado até PRODUCTION_ENABLED valer `true` (docs/OPERACAO.md).
+name: CD production
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-production
+  cancel-in-progress: false
+
+jobs:
+  # Só publica o que já está na `main`, ou seja, o que passou por PR e pelo CI.
+  check:
+    if: vars.PRODUCTION_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: A tag aponta para um commit da main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+
+  production:
+    needs: check
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: production
+      app-variant: production
+      ref: ${{ github.sha }}
+    secrets: inherit

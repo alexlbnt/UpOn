@@ -45,6 +45,30 @@ describe('parseEnv', () => {
     expect(() => parseEnv(apiEnvSchema, { ...valid, [name]: value })).toThrow(name);
   });
 
+  it('aceita curinga de subdomínio (previews do painel) só fora de produção', () => {
+    const CORS_ORIGINS = 'https://upon.pages.dev,https://*.upon.pages.dev';
+    expect(
+      parseEnv(apiEnvSchema, { ...valid, APP_ENV: 'staging', CORS_ORIGINS }).CORS_ORIGINS,
+    ).toEqual(['https://upon.pages.dev', 'https://*.upon.pages.dev']);
+    expect(() => parseEnv(apiEnvSchema, { ...valid, APP_ENV: 'production', CORS_ORIGINS })).toThrow(
+      'CORS_ORIGINS',
+    );
+    // Sem APP_ENV vale o NODE_ENV, que é production.
+    expect(() => parseEnv(apiEnvSchema, { ...valid, CORS_ORIGINS })).toThrow('CORS_ORIGINS');
+  });
+
+  it.each([
+    'https://*',
+    'https://*.pages.dev',
+    'https://a.*.upon.pages.dev',
+    'https://*.*.upon.pages.dev',
+    'http://*.upon.pages.dev',
+  ])('recusa o curinga %s mesmo em staging', (CORS_ORIGINS) => {
+    expect(() => parseEnv(apiEnvSchema, { ...valid, APP_ENV: 'staging', CORS_ORIGINS })).toThrow(
+      'CORS_ORIGINS',
+    );
+  });
+
   it('não mostra o valor recusado', () => {
     expect(() => parseEnv(apiEnvSchema, { ...valid, PORT: 'segredo' })).toThrow(
       expect.not.objectContaining({ message: expect.stringContaining('segredo') as string }),

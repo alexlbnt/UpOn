@@ -39,4 +39,4 @@ Variáveis em `.env` nesta pasta (modelo em `.env.example`); o `.env` da raiz n�
 
 ## Cloudflare Pages
 
-O `pnpm build` gera o estático em `dist/`. O Pages devolve o `index.html` para qualquer rota desconhecida **enquanto não houver um `404.html` na raiz** do `dist`: não crie esse arquivo. Por isso não é preciso `_redirects`. A origem do painel em cada ambiente tem que estar no `CORS_ORIGINS` da API.
+O CD publica por upload direto, e cada PR que muda o painel ganha um preview; o Cloudflare não compila nada ([`docs/OPERACAO.md`](../../docs/OPERACAO.md)). O `pnpm build` gera o estático em `dist/`. O Pages devolve o `index.html` para qualquer rota desconhecida **enquanto não houver um `404.html` na raiz** do `dist`: não crie esse arquivo. Por isso não é preciso `_redirects`. A origem do painel em cada ambiente tem que estar no `CORS_ORIGINS` da API.

@@ -24,6 +24,7 @@
       "cache": false,
       "persistent": true
     },
-    "//#lint:root": {}
+    "//#lint:root": {},
+    "//#typecheck:root": {}
   }
 }

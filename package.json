@@ -7,14 +7,15 @@
     "node": ">=26"
   },
   "scripts": {
-    "prepare": "lefthook install",
+    "prepare": "lefthook install || echo Hooks do git nao instalados",
     "dev": "turbo run dev",
     "infra:up": "docker compose --env-file .env -f infra/docker/docker-compose.yml up -d --wait postgres redis storage && docker compose --env-file .env -f infra/docker/docker-compose.yml run --rm storage-init",
     "infra:down": "docker compose -f infra/docker/docker-compose.yml down",
     "build": "turbo run build",
     "lint": "turbo run lint lint:root",
     "lint:root": "eslint --no-warn-ignored *.mjs infra/scripts/*.mjs",
-    "typecheck": "turbo run typecheck",
+    "typecheck": "turbo run typecheck typecheck:root",
+    "typecheck:root": "tsc -p .railway/tsconfig.json",
     "test": "turbo run test",
     "api:generate": "turbo run build --filter=@upon/api && node infra/scripts/api-contract.mjs generate",
     "api:check": "turbo run build --filter=@upon/api && node infra/scripts/api-contract.mjs check",
@@ -29,6 +30,7 @@
     "eslint": "^10.17.0",
     "lefthook": "^2.3.3",
     "prettier": "^3.10.3",
+    "railway": "^3.26.0",
     "turbo": "^2.11.17",
     "typescript": "6.0.3"
   }

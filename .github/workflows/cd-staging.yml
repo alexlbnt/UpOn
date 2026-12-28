@@ -1,0 +1,34 @@
+# Staging automático: todo merge na `main` com o CI verde. Desligado até a variável do repositório
+# STAGING_ENABLED valer `true` (docs/OPERACAO.md).
+name: CD staging
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  # Para repetir um deploy sem commit novo.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Um deploy por vez, sem cancelar o que está no meio de uma migration.
+concurrency:
+  group: cd-staging
+  cancel-in-progress: false
+
+jobs:
+  staging:
+    # `event == 'push'`: um PR de fork também pode ter uma branch chamada `main`.
+    if: >-
+      vars.STAGING_ENABLED == 'true' && (
+        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+        (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+      )
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: staging
+      app-variant: preview
+      ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+    secrets: inherit

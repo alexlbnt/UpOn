@@ -7,6 +7,7 @@ import type { FastifyError, FastifyReply, FastifyRequest } from 'fastify';
 import { Logger } from 'nestjs-pino';
 
 import { toProblemDetails } from './common/errors/to-problem-details.js';
+import { toCorsMatchers } from './common/http/cors-origins.js';
 import { REQUEST_ID_HEADER, resolveRequestId } from './common/http/request-id.js';
 import { sendProblem } from './common/http/send-problem.js';
 import type { ApiEnv } from './infra/config/env.js';
@@ -46,7 +47,7 @@ export async function configureApp(app: NestFastifyApplication): Promise<void> {
     contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } },
   });
   app.enableCors({
-    origin: config.get('CORS_ORIGINS', { infer: true }),
+    origin: toCorsMatchers(config.get('CORS_ORIGINS', { infer: true })),
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'],
     exposedHeaders: [REQUEST_ID_HEADER],
     maxAge: 600,

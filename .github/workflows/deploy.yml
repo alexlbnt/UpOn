@@ -1,0 +1,115 @@
+# Passos de deploy comuns a staging e produção (chamado pelo cd-staging.yml e pelo cd-production.yml).
+# Contas, variáveis e segredos: docs/OPERACAO.md.
+#
+# Um job só: em produção, uma aprovação libera tudo. A ordem importa: a API sobe antes dos clientes
+# que dependem dela, e uma falha interrompe o resto.
+name: Deploy
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: Ambiente do GitHub e do Railway (staging ou production).
+        type: string
+        required: true
+      app-variant:
+        description: Canal, ambiente do EAS e APP_VARIANT (preview ou production).
+        type: string
+        required: true
+      ref:
+        description: Commit publicado.
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ vars.API_URL }}/v1/health/ready
+    env:
+      TURBO_TELEMETRY_DISABLED: 1
+      API_URL: ${{ vars.API_URL }}
+      REF: ${{ inputs.ref }}
+      # O Dependabot não atualiza estas versões.
+      RAILWAY_CLI_VERSION: 5.91.2
+      WRANGLER_VERSION: 4.177.0
+      EAS_CLI_VERSION: 28.5.0
+    steps:
+      - name: Conferir a configuração do ambiente
+        env:
+          ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          PAGES_PROJECT: ${{ vars.PAGES_PROJECT }}
+          HAS_RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN != '' }}
+          HAS_CLOUDFLARE_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          HAS_EXPO_TOKEN: ${{ secrets.EXPO_TOKEN != '' }}
+        run: |
+          missing=()
+          [ -n "$API_URL" ] || missing+=(API_URL)
+          [ -n "$ACCOUNT_ID" ] || missing+=(CLOUDFLARE_ACCOUNT_ID)
+          [ -n "$PAGES_PROJECT" ] || missing+=(PAGES_PROJECT)
+          [ "$HAS_RAILWAY_TOKEN" = true ] || missing+=(RAILWAY_TOKEN)
+          [ "$HAS_CLOUDFLARE_TOKEN" = true ] || missing+=(CLOUDFLARE_API_TOKEN)
+          [ "$HAS_EXPO_TOKEN" = true ] || missing+=(EXPO_TOKEN)
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error::Faltam no ambiente do GitHub: ${missing[*]}. Veja docs/OPERACAO.md."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      # Sem cache: um job com segredos de deploy não deve usar arquivos gravados por outros workflows.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+
+      # Painel e app são compilados antes de publicar a API: erro de build não deixa o deploy pela metade.
+      - name: Compilar o painel e os pacotes do app
+        env:
+          VITE_API_URL: ${{ vars.API_URL }}
+          # Faz o build falhar se a VITE_API_URL faltar.
+          CF_PAGES: 1
+        run: pnpm exec turbo run build --filter=@upon/admin --filter=@upon/mobile^...
+
+      # `--ci` espera o fim do deploy e falha junto com ele: build, migration ou healthcheck.
+      - name: Publicar a API (migrations antes)
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: npx --yes "@railway/cli@$RAILWAY_CLI_VERSION" up --ci --service api --message "$REF"
+
+      - name: Conferir a API pela internet
+        run: curl -fsS --retry 10 --retry-delay 5 --retry-all-errors --max-time 20 "$API_URL/v1/health/ready"
+
+      - name: Publicar o worker
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: npx --yes "@railway/cli@$RAILWAY_CLI_VERSION" up --ci --service worker --message "$REF"
+
+      # `main` é a branch de produção do projeto do Pages; cada ambiente tem o próprio projeto.
+      - name: Publicar o painel
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          PAGES_PROJECT: ${{ vars.PAGES_PROJECT }}
+        run: |
+          npx --yes "wrangler@$WRANGLER_VERSION" pages deploy apps/admin/dist \
+            --project-name "$PAGES_PROJECT" --branch main --commit-hash "$REF"
+
+      # Só chega a builds com o mesmo fingerprint. A EXPO_PUBLIC_API_URL vem do ambiente do EAS.
+      - name: Publicar o EAS Update
+        working-directory: apps/mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          APP_VARIANT: ${{ inputs.app-variant }}
+        run: |
+          npx --yes "eas-cli@$EAS_CLI_VERSION" update --channel "$APP_VARIANT" \
+            --environment "$APP_VARIANT" --message "$REF" --non-interactive

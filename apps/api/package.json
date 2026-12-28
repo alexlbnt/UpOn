@@ -5,7 +5,11 @@
   "type": "module",
   "description": "API do UPON (NestJS + Fastify), com processos HTTP e worker.",
   "files": [
-    "dist"
+    "dist",
+    "prisma.config.ts",
+    "prisma/load-root-env.ts",
+    "prisma/schema.prisma",
+    "prisma/migrations"
   ],
   "scripts": {
     "predev": "pnpm --filter \"@upon/api^...\" build && pnpm prisma:generate",
@@ -40,6 +44,7 @@
     "nestjs-zod": "^5.6.0",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
+    "prisma": "^7.10.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "zod": "^4.6.7"
@@ -50,7 +55,6 @@
     "@types/node": "^26.6.12",
     "@upon/config": "workspace:*",
     "eslint": "^10.17.0",
-    "prisma": "^7.10.1",
     "typescript": "6.0.3",
     "vitest": "^5.1.2"
   }
