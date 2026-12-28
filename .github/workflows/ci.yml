@@ -1,0 +1,87 @@
+# CI bloqueante (planejamento §3.5, RNF05 e RNF20). Os nomes dos jobs são os checks obrigatórios da
+# `main`: ao renomear um, ajuste a proteção da branch no GitHub.
+name: CI
+
+on:
+  pull_request:
+  # Na `main`, também alimenta o cache que os PRs reaproveitam.
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  # O runner já traz o Docker, então os testes de integração usam Testcontainers, sem `services` aqui.
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Versão do pnpm: `packageManager` do package.json.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # A chave muda a cada commit para sempre gravar; a restauração pega o cache mais recente do
+      # mesmo lockfile. Lockfile novo começa do zero, o que evita o cache crescer sem fim.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+      # O build do painel regrava o arquivo de rotas, que é versionado.
+      - name: routeTree.gen.ts em dia
+        run: |
+          if ! git diff --exit-code -- apps/admin/src/routeTree.gen.ts; then
+            echo '::error::Rotas do painel desatualizadas. Rode `pnpm --filter @upon/admin build` e versione o routeTree.gen.ts.'
+            exit 1
+          fi
+
+      - run: pnpm api:check
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # O Dependabot não atualiza esta versão. Ao trocar, copie o hash do linux_x64 no checksums.txt.
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Instalar o gitleaks
+        run: |
+          file="$RUNNER_TEMP/gitleaks.tar.gz"
+          curl -fsSL --retry 3 -o "$file" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "$GITLEAKS_SHA256  $file" | sha256sum --check
+          tar -xzf "$file" -C "$RUNNER_TEMP" gitleaks
+
+      # `--log-opts=HEAD`: só o histórico desta branch. O padrão (`--all`) incluiria as outras, e um
+      # segredo em qualquer uma delas derrubaria todos os PRs.
+      - name: Procurar segredos no histórico
+        run: '"$RUNNER_TEMP/gitleaks" git --redact --verbose --no-banner --log-opts=HEAD .'

@@ -1,0 +1,38 @@
+# Com squash merge, o título do PR vira a mensagem do commit na `main`. As regras são as mesmas do
+# hook local (`commitlint.config.mjs`). Separado do ci.yml para que editar o título não rode o CI todo.
+name: PR title
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-title-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-title:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      # Só as dependências da raiz, onde está o commitlint.
+      - run: pnpm install --frozen-lockfile --ignore-scripts --filter upon
+
+      # Binário direto: o `pnpm exec` veria a instalação parcial e instalaria o monorepo inteiro.
+      - name: Validar o título (Conventional Commits)
+        env:
+          # Por variável, nunca interpolado no script: o título é texto livre de quem abre o PR.
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | node_modules/.bin/commitlint --verbose
