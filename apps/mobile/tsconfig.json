@@ -1,0 +1,15 @@
+{
+  "extends": "@upon/config/tsconfig/react-native.json",
+  "compilerOptions": {
+    "types": ["jest"],
+    "paths": { "@/*": ["./src/*"] }
+  },
+  "include": [
+    "app",
+    "src",
+    "app.config.ts",
+    "nativewind-env.d.ts",
+    "expo-env.d.ts",
+    ".expo/types/**/*.ts"
+  ]
+}

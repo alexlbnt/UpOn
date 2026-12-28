@@ -8,6 +8,7 @@ build/
 coverage/
 .turbo/
 .expo/
+apps/mobile/expo-env.d.ts
 docs/api/openapi.json
 packages/api-client/src/generated/
 packages/api-client/src/generated-check/

@@ -12,6 +12,9 @@ allowBuilds:
   '@scarf/scarf': false
   # Vem do Orval. O script só otimiza a chamada do binário, que já vem no pacote da plataforma.
   esbuild: false
+  # Vêm do Sentry e do Jest. Os binários já chegam no pacote da plataforma.
+  '@sentry/cli': false
+  '@parcel/watcher': false
 
 minimumReleaseAgeExclude:
   - '@orval/angular@8.57.0'
