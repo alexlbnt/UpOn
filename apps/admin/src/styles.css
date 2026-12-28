@@ -1,0 +1,21 @@
+@import 'tailwindcss';
+@import '@upon/design-tokens/theme.css';
+
+/* Só existe tema claro: sem isto, os `dark:` do shadcn/ui seguiriam o sistema operacional. */
+@custom-variant dark (&:is(.dark *));
+
+/* Alguns componentes do shadcn/ui usam estes nomes direto, sem o prefixo `--color-`. */
+:root {
+  --secondary: var(--color-secondary);
+  --foreground: var(--color-foreground);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}

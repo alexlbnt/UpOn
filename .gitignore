@@ -49,3 +49,6 @@ Thumbs.db
 
 # Claude Code (configuração local)
 .claude/settings.local.json
+
+# Arquivos temporários do gerador de rotas do painel
+.tanstack/

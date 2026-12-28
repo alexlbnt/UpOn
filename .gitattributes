@@ -5,6 +5,9 @@
 docs/api/openapi.json linguist-generated=true
 packages/api-client/src/generated/** linguist-generated=true
 
+# Gerado pelo plugin do TanStack Router: idem.
+apps/admin/src/routeTree.gen.ts linguist-generated=true
+
 *.png binary
 *.jpg binary
 *.jpeg binary

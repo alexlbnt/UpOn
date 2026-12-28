@@ -1,0 +1,13 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "env": ["VITE_*", "CF_PAGES"]
+    },
+    "dev": {
+      "passThroughEnv": ["VITE_*"]
+    }
+  }
+}

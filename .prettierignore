@@ -13,3 +13,4 @@ docs/api/openapi.json
 packages/api-client/src/generated/
 packages/api-client/src/generated-check/
 apps/api/src/generated/
+apps/admin/src/routeTree.gen.ts
