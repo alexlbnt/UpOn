@@ -13,10 +13,10 @@ const variants = {
 const BASE_ID = 'br.com.upon.app';
 
 /**
- * Id do projeto no EAS (não é segredo). Vazio até o `eas init`, que mostra o valor: docs/OPERACAO.md.
- * Sem ele, `eas build` e `eas update` não funcionam.
+ * Id do projeto `@alexlbnt/upon` no EAS (não é segredo). Sem ele, `eas build` e `eas update` não
+ * funcionam.
  */
-const EAS_PROJECT_ID: string = '';
+const EAS_PROJECT_ID = '8107c5d1-7b7e-48f9-9528-2572ac7c8c4e';
 
 function readVariant(): keyof typeof variants {
   const value = process.env.APP_VARIANT || 'development';
@@ -37,6 +37,8 @@ const appId = `${BASE_ID}${idSuffix}`;
 
 const config: ExpoConfig = {
   name,
+  // Organização do Expo dona do projeto.
+  owner: 'alexlbnt',
   slug: 'upon',
   version: pkg.version,
   scheme,
@@ -51,8 +53,8 @@ const config: ExpoConfig = {
   // Um update só chega a builds com a mesma parte nativa. O fingerprint muda sozinho quando uma
   // dependência ou config nativa muda; aí é preciso um build novo.
   runtimeVersion: { policy: 'fingerprint' },
-  ...(EAS_PROJECT_ID && { updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` } }),
-  extra: { variant, ...(EAS_PROJECT_ID && { eas: { projectId: EAS_PROJECT_ID } }) },
+  updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` },
+  extra: { variant, eas: { projectId: EAS_PROJECT_ID } },
 };
 
 export default config;
