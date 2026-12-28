@@ -13,9 +13,11 @@
     "infra:down": "docker compose -f infra/docker/docker-compose.yml down",
     "build": "turbo run build",
     "lint": "turbo run lint lint:root",
-    "lint:root": "eslint --no-warn-ignored *.mjs",
+    "lint:root": "eslint --no-warn-ignored *.mjs infra/scripts/*.mjs",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "api:generate": "turbo run build --filter=@upon/api && node infra/scripts/api-contract.mjs generate",
+    "api:check": "turbo run build --filter=@upon/api && node infra/scripts/api-contract.mjs check",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
