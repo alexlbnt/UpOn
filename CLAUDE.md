@@ -59,7 +59,8 @@ pnpm workspaces + Turborepo (ADR-001).
 | Imagem Docker da API | `docker build -f infra/docker/Dockerfile -t upon-api .` (worker: comando `node dist/worker.js`) |
 | Lint / tipos / testes / build | `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm build` |
 | Formatar / checar formatação | `pnpm format` · `pnpm format:check` (Markdown fica fora do Prettier) |
-| Gerar `openapi.json` e o cliente da API | `pnpm api:generate` |
+| Gerar `openapi.json` e o cliente da API | `pnpm api:generate` (sem banco nem `.env`; versionar o resultado) |
+| Conferir se o contrato gerado está em dia | `pnpm api:check` |
 | Nova migration (dev) | `pnpm --filter @upon/api prisma:migrate --name <nome>` (com `--create-only` para revisar o SQL antes) |
 | Aplicar migrations (staging/prod) | `pnpm --filter @upon/api prisma:deploy` |
 | Gerar o client do Prisma | `pnpm --filter @upon/api prisma:generate` (o Turborepo e o `dev` já rodam) |
@@ -80,7 +81,7 @@ pnpm workspaces + Turborepo (ADR-001).
 ## Status atual
 
 - **Fase:** Fase 0 — Fundação (em andamento).
-- **Concluído:** documentação inicial (planejamento, ADRs 001–012, este arquivo, README); sessão 00 (dúvidas D1–D16 respondidas no planejamento §5; diário em [`docs/DIARIO_SESSOES.md`](docs/DIARIO_SESSOES.md)); F0-01 (base do monorepo: pnpm 12 + Turborepo, Node 26, TypeScript 6.0, `packages/config`, lefthook + commitlint); F0-02 (docker-compose de dev com Postgres 17 + PostGIS na porta 5433, Redis e RustFS no lugar do MinIO, ADR-013; `.env.example`); F0-03 (`packages/contracts`, `packages/domain-rules` e `packages/design-tokens`, com build por `tsc` em ESM); F0-04 (esqueleto da API: Nest 12 em ESM, `main.ts` e `worker.ts`, config por Zod, pino, Problem Details, health, `/docs` e `infra/docker/Dockerfile`; convenções em [`apps/api/README.md`](apps/api/README.md)); F0-05 (Prisma 7.10 com `PrismaService`, migration inicial com `users`, `sessions` e extensões, seed fictício, banco no `/health/ready`).
-- **Próximo:** sessão F0-06 (api-client) → mobile → admin → CI.
+- **Concluído:** documentação inicial (planejamento, ADRs 001–012, este arquivo, README); sessão 00 (dúvidas D1–D16 respondidas no planejamento §5; diário em [`docs/DIARIO_SESSOES.md`](docs/DIARIO_SESSOES.md)); F0-01 (base do monorepo: pnpm 12 + Turborepo, Node 26, TypeScript 6.0, `packages/config`, lefthook + commitlint); F0-02 (docker-compose de dev com Postgres 17 + PostGIS na porta 5433, Redis e RustFS no lugar do MinIO, ADR-013; `.env.example`); F0-03 (`packages/contracts`, `packages/domain-rules` e `packages/design-tokens`, com build por `tsc` em ESM); F0-04 (esqueleto da API: Nest 12 em ESM, `main.ts` e `worker.ts`, config por Zod, pino, Problem Details, health, `/docs` e `infra/docker/Dockerfile`; convenções em [`apps/api/README.md`](apps/api/README.md)); F0-05 (Prisma 7.10 com `PrismaService`, migration inicial com `users`, `sessions` e extensões, seed fictício, banco no `/health/ready`); F0-06 (`docs/api/openapi.json` e `packages/api-client` gerados e versionados, Orval 8, `api:generate` e `api:check`; uso em [`packages/api-client/README.md`](packages/api-client/README.md)).
+- **Próximo:** sessão F0-07 (mobile) → admin → CI.
 - **Pendente fora do código:** staging (Supabase, Railway, Cloudflare Pages/R2, EAS `preview`) e proteção da `main` no GitHub, a cargo do Alexandre; arquivar `App_Upon`; informar a lista de categorias (D12, antes do S2) e a cidade do piloto (D4, antes do S4); marca e contas das lojas (D13, até o S6).
 - **Fluxo atual:** push direto na `main` permitido só durante a fundação; PR obrigatório depois que o CI estiver ativo.
