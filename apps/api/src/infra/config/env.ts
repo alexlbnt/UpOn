@@ -1,11 +1,20 @@
 import { z } from 'zod';
 
+import { isValidWildcardOrigin, isWildcardOrigin } from '../../common/http/cors-origins.js';
+
 const nodeEnvSchema = z.enum(['development', 'test', 'production']);
 const appEnvSchema = z.enum(['development', 'test', 'staging', 'production']);
 
-const originSchema = z.string().refine((value) => URL.parse(value)?.origin === value, {
-  error: 'use só a origem, sem caminho nem barra no fim (ex.: https://painel.exemplo.com)',
-});
+const originSchema = z
+  .string()
+  .refine(
+    (value) =>
+      isWildcardOrigin(value) ? isValidWildcardOrigin(value) : URL.parse(value)?.origin === value,
+    {
+      error:
+        'use só a origem, sem caminho nem barra no fim (ex.: https://painel.exemplo.com ou, fora de produção, https://*.projeto.pages.dev)',
+    },
+  );
 
 const corsOriginsSchema = z
   .string()
@@ -51,7 +60,12 @@ export const apiEnvSchema = z
     /** Conexão da API: em staging e produção, o pooler. As migrations usam a `DIRECT_URL`. */
     DATABASE_URL: postgresUrlSchema,
   })
-  .transform(withAppEnv);
+  .transform(withAppEnv)
+  // Os previews do painel mudam de endereço a cada PR. Produção tem endereço fixo.
+  .refine((env) => env.APP_ENV !== 'production' || !env.CORS_ORIGINS.some(isWildcardOrigin), {
+    path: ['CORS_ORIGINS'],
+    error: 'curinga não é aceito em produção',
+  });
 export type ApiEnv = z.infer<typeof apiEnvSchema>;
 
 /** Valida o ambiente. O erro cita só os nomes das variáveis, nunca os valores. */
