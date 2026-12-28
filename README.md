@@ -14,7 +14,7 @@ Plataforma de cupons de desconto locais. Estabelecimentos publicam ofertas; cons
 
 ## Como rodar
 
-> Estes passos valem **a partir da conclusão da Fase 0**. A base do monorepo já existe (`pnpm install`, `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build` funcionam); a infraestrutura local (`pnpm infra:up`) e o esqueleto da API (`pnpm --filter @upon/api dev`) e o do app ([`apps/mobile/README.md`](apps/mobile/README.md)) também; o painel ainda vai ser criado.
+> Estes passos valem **a partir da conclusão da Fase 0**. A base do monorepo já existe (`pnpm install`, `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build` funcionam); a infraestrutura local (`pnpm infra:up`) e os esqueletos da API (`pnpm --filter @upon/api dev`), do app ([`apps/mobile/README.md`](apps/mobile/README.md)) e do painel ([`apps/admin/README.md`](apps/admin/README.md)) também.
 
 Requisitos: Node (versão em `.nvmrc`), pnpm via Corepack e Docker.
 
