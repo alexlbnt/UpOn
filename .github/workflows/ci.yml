@@ -60,6 +60,17 @@ jobs:
 
       - run: pnpm api:check
 
+  docker-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          docker info --format '{{.ServerVersion}}'
+          docker run -d --name pg -e POSTGRES_PASSWORD=x postgis/postgis:17-3.5
+          docker run -d --name rd redis:8.12
+          timeout 60 sh -c 'until docker exec pg pg_isready -h 127.0.0.1; do sleep 1; done'
+          docker exec rd redis-cli ping
+
   gitleaks:
     runs-on: ubuntu-latest
     timeout-minutes: 5
