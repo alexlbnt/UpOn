@@ -11,6 +11,9 @@ import { setupApi } from '@/shared/lib/api';
 import { queryClient } from '@/shared/lib/query-client';
 import { setupSentry } from '@/shared/lib/sentry';
 
+// Sem isto, abrir o app sem caminho na URL (caso do Expo Go) cai no primeiro grupo em ordem alfabética.
+export const unstable_settings = { initialRouteName: '(public)' };
+
 setupSentry();
 setupApi();
 
@@ -26,7 +29,7 @@ function RootLayout() {
           <Stack.Protected guard={!isSignedIn}>
             <Stack.Screen name="(auth)" />
           </Stack.Protected>
-          <Stack.Protected guard={isSignedIn}>
+          <Stack.Protected guard={isSignedIn} redirectTo="(auth)">
             <Stack.Screen name="(consumer)" />
           </Stack.Protected>
           <Stack.Protected guard={isSignedIn && hasMerchantAccess}>

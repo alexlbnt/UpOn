@@ -28,6 +28,15 @@ afterAll(() => {
 });
 
 it.each([
+  ['com barra', 'exp://192.168.0.10:8081/'],
+  ['sem barra, como o Expo Go abre', 'exp://192.168.0.10:8081'],
+])('abre na tela inicial: URL %s', async (_name, url) => {
+  await open(url, false, false);
+  expect(screen).toHavePathname('/');
+  expect(screen.getByText('Versão do app: 1.2.3')).toBeOnTheScreen();
+});
+
+it.each([
   ['visitante vê o login', '/login', false, false, 'Entrar'],
   ['consumidor vê a carteira', '/wallet', true, false, 'Em construção.'],
   ['lojista vê a validação', '/scan', true, true, 'Validar cupom'],
