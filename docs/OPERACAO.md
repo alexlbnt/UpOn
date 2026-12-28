@@ -2,7 +2,7 @@
 
 Ambientes, deploy, variáveis e custos. Nenhum valor secreto entra aqui: o repositório é público.
 
-> **Situação (28/12/2026):** tudo preparado em código, sem contas criadas. O deploy fica desligado até `STAGING_ENABLED` valer `true` no GitHub.
+> **Situação (28/12/2026):** contas do staging criadas (Supabase, Railway, Cloudflare e Expo); faltam o GitHub (4.5), o app no aparelho (4.6) e a conferência (4.7). O deploy fica desligado até `STAGING_ENABLED` valer `true` no GitHub.
 
 ## 1. Ambientes
 
@@ -88,20 +88,20 @@ Variáveis **do repositório** (*Settings → Secrets and variables → Actions 
 
 ## 4. Checklist de setup do staging
 
-Os nomes de menus podem variar. Os passos não foram executados: dependem das contas.
+Os nomes de menus podem variar.
 
 ### 4.1 Supabase
 
-- [ ] Criar o projeto `upon-staging` na região **East US (North Virginia)**, a mesma do Railway, e guardar a senha do banco.
-- [ ] *Database → Extensions*: habilitar `postgis`, `unaccent` e `pg_trgm` no schema **`extensions`**, **antes do primeiro deploy**. Sem isso a migration as criaria em `public`, e o PostGIS não pode ser movido depois.
-- [ ] *Settings → API*: **desligar a Data API**. Não a usamos (ADR-003), e ela publica o schema `public`, onde ficam `users` e `sessions`.
-- [ ] Em *Connect*, copiar os endereços *Transaction pooler* e *Session pooler*.
+- [x] Criar o projeto `upon-staging` na região **East US (North Virginia)**, a mesma do Railway, e guardar a senha do banco.
+- [x] *Database → Extensions*: habilitar `postgis`, `unaccent` e `pg_trgm` no schema **`extensions`**, **antes do primeiro deploy**. Sem isso a migration as criaria em `public`, e o PostGIS não pode ser movido depois.
+- [x] *Settings → API*: **desligar a Data API**. Não a usamos (ADR-003), e ela publica o schema `public`, onde ficam `users` e `sessions`.
+- [x] Em *Connect*, copiar os endereços *Transaction pooler* e *Session pooler*.
 
 ### 4.2 Railway
 
-- [ ] Criar a conta e **definir os limites de gasto** (seção 5) antes de tudo.
-- [ ] Na raiz do repositório:
-  ```bash
+- [x] Criar a conta e, num plano pago, **definir os limites de gasto** (seção 5) antes de tudo. O staging está no Free, que não cobra e aceita só um projeto.
+- [x] Na raiz do repositório, **no PowerShell** (no Git Bash, o `config` falha dizendo que a CLI é antiga):
+  ```powershell
   npx @railway/cli@5.91.2 login
   npx @railway/cli@5.91.2 init --name upon
   npx @railway/cli@5.91.2 environment new staging
@@ -109,33 +109,33 @@ Os nomes de menus podem variar. Os passos não foram executados: dependem das co
   npx @railway/cli@5.91.2 config apply --environment staging
   ```
   O plano deve **criar** `redis`, `api` e `worker`, sem apagar nada.
-- [ ] No ambiente `staging`, serviço `api`: definir `DATABASE_URL`, `DIRECT_URL` e `CORS_ORIGINS` (esta depois do passo 4.3).
+- [x] No ambiente `staging`, serviço `api`: definir `DATABASE_URL`, `DIRECT_URL` e `CORS_ORIGINS` (esta depois do passo 4.3).
 - [ ] Serviços `api`, `worker` e Redis: conferir a região **US East (Virginia)**. O plano Free não deixa escolher.
-- [ ] Serviço `api` → *Networking*: gerar o domínio, porta `3000`. Esse endereço é a `API_URL`.
-- [ ] *Project Settings → Tokens*: criar um token do ambiente `staging` → `RAILWAY_TOKEN`.
+- [x] Serviço `api` → *Networking*: gerar o domínio, porta `3000`. Esse endereço é a `API_URL`.
+- [x] *Project Settings → Tokens*: criar um token do ambiente `staging` → `RAILWAY_TOKEN`.
 
 ### 4.3 Cloudflare
 
-- [ ] Criar a conta. O *Account ID* aparece na visão geral.
-- [ ] Criar o projeto do Pages por upload direto, **sem** conectar ao Git:
+- [x] Criar a conta. O *Account ID* aparece na visão geral.
+- [x] Criar o projeto do Pages por upload direto, **sem** conectar ao Git:
   ```bash
   npx wrangler@4.177.0 login
   npx wrangler@4.177.0 pages project create upon-painel-staging --production-branch main
   ```
   Use no `CORS_ORIGINS` o endereço que o comando mostrar. Se o nome já existir, o Cloudflare acrescenta um sufixo.
-- [ ] Criar um token de API com a permissão *Account → Cloudflare Pages → Edit* → `CLOUDFLARE_API_TOKEN`.
+- [x] Criar um token de API com a permissão *Account → Cloudflare Pages → Edit* → `CLOUDFLARE_API_TOKEN`.
 - [ ] R2: criar o bucket `upon-media-staging`, privado. **Pode esperar a S2-04**, primeira sessão que o usa. Exige meio de pagamento cadastrado, mesmo na faixa gratuita.
 
 ### 4.4 Expo (EAS)
 
-- [ ] Criar a conta e, em `apps/mobile`:
+- [x] Criar a conta e, em `apps/mobile`:
   ```bash
   npx eas-cli@28.5.0 login
-  npx eas-cli@28.5.0 init
+  npx eas-cli@28.5.0 init --account alexlbnt
   npx eas-cli@28.5.0 env:set preview --name EXPO_PUBLIC_API_URL --value <API_URL> --visibility plaintext
   ```
-- [ ] Colar o id do projeto em `EAS_PROJECT_ID`, no [`app.config.ts`](../apps/mobile/app.config.ts), e abrir um PR. O `init` não consegue editar esse arquivo sozinho.
-- [ ] Criar um *access token* em expo.dev → `EXPO_TOKEN`.
+- [x] Colar o id do projeto em `EAS_PROJECT_ID`, no [`app.config.ts`](../apps/mobile/app.config.ts), e abrir um PR. O `init` cria o projeto, mas termina com erro porque não consegue editar esse arquivo.
+- [x] Criar um *access token* em expo.dev → `EXPO_TOKEN`.
 
 ### 4.5 GitHub
 
