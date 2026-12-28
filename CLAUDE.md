@@ -31,7 +31,8 @@ pnpm workspaces + Turborepo (ADR-001).
 | `packages/design-tokens` | Cores, espaçamentos e tipografia (Tailwind no painel, NativeWind no app) |
 | `packages/config` | tsconfig, ESLint, Prettier e Vitest base |
 | `infra/docker` | Dockerfile da API e `docker-compose.yml` de dev (PostGIS, Redis, RustFS) |
-| `docs/` | Planejamento, ADRs e `api/openapi.json` (artefato versionado) |
+| `.railway/` | Serviços do Railway como código. Aplicado à mão: tirar um recurso do arquivo o apaga |
+| `docs/` | Planejamento, operação ([`OPERACAO.md`](docs/OPERACAO.md)), ADRs e `api/openapi.json` (artefato versionado) |
 
 ## Regras de arquitetura inegociáveis
 
@@ -67,6 +68,9 @@ pnpm workspaces + Turborepo (ADR-001).
 | Aplicar migrations (staging/prod) | `pnpm --filter @upon/api prisma:deploy` |
 | Gerar o client do Prisma | `pnpm --filter @upon/api prisma:generate` (o Turborepo e o `dev` já rodam) |
 | Seed fictício / recriar o banco local | `pnpm --filter @upon/api db:seed` · `pnpm --filter @upon/api db:reset` (apaga os dados) |
+| Rodar o app num dev build (em vez do Expo Go) | `pnpm --filter @upon/mobile dev:client` |
+| Gerar o APK de staging | em `apps/mobile`: `npx eas-cli@28.5.0 build --profile preview --platform android` |
+| Ver / aplicar a infraestrutura do Railway | `npx @railway/cli@5.91.2 config plan --environment staging` · `… config apply …` (à mão, lendo o plano antes) |
 | Checar versões do Expo e o expo-doctor | `pnpm --filter @upon/mobile run doctor` |
 
 ## Padrões de trabalho (planejamento §4.3)
@@ -84,8 +88,9 @@ pnpm workspaces + Turborepo (ADR-001).
 
 - **Fase:** Fase 0 — Fundação (em andamento).
 - **Concluído:** documentação inicial (planejamento, ADRs 001–012, este arquivo, README); sessão 00 (dúvidas D1–D16 respondidas no planejamento §5; diário em [`docs/DIARIO_SESSOES.md`](docs/DIARIO_SESSOES.md)); F0-01 (base do monorepo: pnpm 12 + Turborepo, Node 26, TypeScript 6.0, `packages/config`, lefthook + commitlint); F0-02 (docker-compose de dev com Postgres 17 + PostGIS na porta 5433, Redis e RustFS no lugar do MinIO, ADR-013; `.env.example`); F0-03 (`packages/contracts`, `packages/domain-rules` e `packages/design-tokens`, com build por `tsc` em ESM); F0-04 (esqueleto da API: Nest 12 em ESM, `main.ts` e `worker.ts`, config por Zod, pino, Problem Details, health, `/docs` e `infra/docker/Dockerfile`; convenções em [`apps/api/README.md`](apps/api/README.md)); F0-05 (Prisma 7.10 com `PrismaService`, migration inicial com `users`, `sessions` e extensões, seed fictício, banco no `/health/ready`); F0-06 (`docs/api/openapi.json` e `packages/api-client` gerados e versionados, Orval 8, `api:generate` e `api:check`; uso em [`packages/api-client/README.md`](packages/api-client/README.md)); F0-07 (esqueleto do app: Expo SDK 58, Expo Router com os quatro grupos, NativeWind 4, Sentry, variantes por `APP_VARIANT` e tela inicial com a versão da API; [`apps/mobile/README.md`](apps/mobile/README.md)), aberto no Expo Go de um iPhone; F0-08 (esqueleto do painel: Vite 8, TanStack Router com rotas por arquivo, Tailwind 4 com os `design-tokens`, shadcn/ui sobre Radix, áreas `/estabelecimento` e `/admin` com guarda sobre sessão falsa e página inicial com a versão da API; [`apps/admin/README.md`](apps/admin/README.md)); F0-09 (CI no GitHub Actions com os checks `verify`, `gitleaks` e `pr-title`, template de PR, Dependabot só para GitHub Actions e proteção da `main`).
-- **Próximo:** sessão F0-10 (staging e CD).
-- **Pendente fora do código:** staging (Supabase, Railway, Cloudflare Pages/R2, EAS `preview`), a cargo do Alexandre; arquivar `App_Upon`; informar a lista de categorias (D12, antes do S2) e a cidade do piloto (D4, antes do S4); marca e contas das lojas (D13, até o S6).
+- **Em andamento:** F0-10 (staging e CD): código e [`docs/OPERACAO.md`](docs/OPERACAO.md) prontos, deploy desligado. A Fase 0 só fecha com a conferência da seção 4.7, depois das contas.
+- **Próximo:** checklist da seção 4 do `docs/OPERACAO.md` (Alexandre), PR com o `EAS_PROJECT_ID` e conferência do staging; depois, S1-01.
+- **Pendente fora do código:** contas e painéis do staging (checklist no `docs/OPERACAO.md`), a cargo do Alexandre; arquivar `App_Upon`; informar a lista de categorias (D12, antes do S2) e a cidade do piloto (D4, antes do S4); marca e contas das lojas (D13, até o S6).
 - **Fluxo atual:** **PR obrigatório**, sem push direto na `main`. Branch curta → PR com título em Conventional Commits (vira a mensagem do squash) → checks `verify`, `gitleaks` e `pr-title` verdes → squash merge pelo Alexandre.
 
 ### Proteção da `main` (ativa desde 2026-12-28)

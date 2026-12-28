@@ -51,7 +51,7 @@ src/
 
 ## Banco de dados (Prisma 7)
 
-Schema em `prisma/schema.prisma` e migrations em `prisma/migrations`. A API conecta com a `DATABASE_URL` (pooler) e o CLI com a `DIRECT_URL` (conexão direta, em `prisma.config.ts`).
+Schema em `prisma/schema.prisma` e migrations em `prisma/migrations`. A API conecta com a `DATABASE_URL` (pooler) e o CLI com a `DIRECT_URL` (sem o modo transação, em `prisma.config.ts`).
 
 | Script | O que faz |
 |---|---|
@@ -93,4 +93,8 @@ docker build -f infra/docker/Dockerfile -t upon-api .
 docker run --rm -p 3000:3000 -e PORT=3000 -e CORS_ORIGINS=http://localhost:5173 \
   -e DATABASE_URL=postgresql://upon:upon@host.docker.internal:5433/upon upon-api
 docker run --rm upon-api node dist/worker.js
+docker run --rm -e DIRECT_URL=postgresql://upon:upon@host.docker.internal:5433/upon upon-api \
+  ./node_modules/.bin/prisma migrate deploy
 ```
+
+A imagem leva o CLI do Prisma e as migrations, que o Railway roda antes de cada deploy. Staging e produção: [`docs/OPERACAO.md`](../../docs/OPERACAO.md).
