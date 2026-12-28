@@ -12,6 +12,12 @@ const variants = {
 /** PROVISÓRIO até a marca ser definida (D13). Depois de publicado nas lojas, não muda mais. */
 const BASE_ID = 'br.com.upon.app';
 
+/**
+ * Id do projeto no EAS (não é segredo). Vazio até o `eas init`, que mostra o valor: docs/OPERACAO.md.
+ * Sem ele, `eas build` e `eas update` não funcionam.
+ */
+const EAS_PROJECT_ID: string = '';
+
 function readVariant(): keyof typeof variants {
   const value = process.env.APP_VARIANT || 'development';
   if (!Object.hasOwn(variants, value)) {
@@ -42,7 +48,11 @@ const config: ExpoConfig = {
   android: { package: appId },
   plugins: ['expo-router'],
   experiments: { typedRoutes: true },
-  extra: { variant },
+  // Um update só chega a builds com a mesma parte nativa. O fingerprint muda sozinho quando uma
+  // dependência ou config nativa muda; aí é preciso um build novo.
+  runtimeVersion: { policy: 'fingerprint' },
+  ...(EAS_PROJECT_ID && { updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` } }),
+  extra: { variant, ...(EAS_PROJECT_ID && { eas: { projectId: EAS_PROJECT_ID } }) },
 };
 
 export default config;
