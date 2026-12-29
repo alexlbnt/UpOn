@@ -104,12 +104,14 @@ jobs:
           npx --yes "wrangler@$WRANGLER_VERSION" pages deploy apps/admin/dist \
             --project-name "$PAGES_PROJECT" --branch main --commit-hash "$REF"
 
-      # Só chega a builds com o mesmo fingerprint. A EXPO_PUBLIC_API_URL vem do ambiente do EAS.
+      # Só chega a builds com o mesmo fingerprint. A EXPO_PUBLIC_API_URL também está no ambiente do EAS,
+      # mas o eas-cli lê o app.config.ts antes de baixar as variáveis, e ele a exige.
       - name: Publicar o EAS Update
         working-directory: apps/mobile
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           APP_VARIANT: ${{ inputs.app-variant }}
+          EXPO_PUBLIC_API_URL: ${{ vars.API_URL }}
         run: |
           npx --yes "eas-cli@$EAS_CLI_VERSION" update --channel "$APP_VARIANT" \
             --environment "$APP_VARIANT" --message "$REF" --non-interactive
