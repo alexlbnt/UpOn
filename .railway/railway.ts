@@ -44,6 +44,14 @@ export default defineRailway((ctx) => {
       CORS_ORIGINS: preserve(),
       DATABASE_URL: preserve(),
       DIRECT_URL: preserve(),
+      REDIS_URL: cache.env.REDIS_URL,
+      // A borda do Railway sobrescreve o X-Real-IP. O rate limit por IP depende disso.
+      TRUST_PROXY: 'true',
+      WEB_BASE_URL: preserve(),
+      MAIL_FROM: preserve(),
+      RESEND_API_KEY: preserve(),
+      JWT_PRIVATE_KEY: preserve(),
+      JWT_ACTIVE_KID: preserve(),
     },
   });
 

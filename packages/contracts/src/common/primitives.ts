@@ -3,6 +3,9 @@ import { z } from 'zod';
 /** Id de qualquer entidade: UUID v7 (ADR-012). */
 export const idSchema = z.uuidv7();
 
+/** E-mail já normalizado: sem espaços nas pontas e em minúsculas, como no banco. */
+export const emailSchema = z.string().trim().toLowerCase().check(z.email()).max(254);
+
 /** Instante em UTC, ISO 8601 com `Z`. Offsets como `-03:00` são recusados. */
 export const isoDateTimeSchema = z.iso.datetime();
 

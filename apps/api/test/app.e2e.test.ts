@@ -71,11 +71,14 @@ describe('health', () => {
     expect((await app.inject('/v1/health/live')).statusCode).toBe(200);
   });
 
-  it('sobe com o banco inacessível, e o ready acusa', async () => {
+  it('sobe com o banco e o Redis inacessíveis, e o ready acusa', async () => {
     await start(null);
     const res = await app.inject('/v1/health/ready');
     expect(res.statusCode).toBe(503);
-    expect(res.json()).toMatchObject({ status: 'error', checks: { database: 'error' } });
+    expect(res.json()).toMatchObject({
+      status: 'error',
+      checks: { database: 'error', redis: 'error' },
+    });
   });
 });
 
@@ -183,6 +186,7 @@ describe('/docs em produção', () => {
   it('não existe', async () => {
     vi.resetModules();
     vi.stubEnv('APP_ENV', 'production');
+    vi.stubEnv('RESEND_API_KEY', 'chave-de-teste');
     const { AppModule: ProductionModule } = await import('../src/app.module.js');
     const { configureApp: configure, createHttpAdapter: adapter } =
       await import('../src/configure-app.js');

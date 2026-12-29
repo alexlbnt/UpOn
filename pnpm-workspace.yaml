@@ -15,6 +15,12 @@ allowBuilds:
   # Vêm do Sentry e do Jest. Os binários já chegam no pacote da plataforma.
   '@sentry/cli': false
   '@parcel/watcher': false
+  # Já traz o binário pronto para Windows, macOS e Linux.
+  argon2: false
+  # Vêm do Testcontainers. São otimizações opcionais ou só um aviso de versão.
+  cpu-features: false
+  protobufjs: false
+  ssh2: false
 
 minimumReleaseAgeExclude:
   - '@orval/angular@8.57.0'
@@ -40,5 +46,8 @@ overrides:
   # oficial: https://github.com/BenLorantfy/nestjs-zod/issues/515
   'nestjs-zod>@nestjs/common:peer': ^12.0.0
   'nestjs-zod>@nestjs/swagger:peer': ^12.0.0
+  # Mesmo caso: a 1.2.0 funciona com o Nest 12, mas só declara até o 11.
+  '@nest-lab/throttler-storage-redis>@nestjs/common:peer': ^12.0.0
+  '@nest-lab/throttler-storage-redis>@nestjs/core:peer': ^12.0.0
   # Peer opcional que só o Nest CLI traz, na versão 5; o recurso que o usa não faz parte do `nest start`.
   '@angular-devkit/core>chokidar:peer': ^5.0.0 || ^6.0.0

@@ -52,8 +52,27 @@ As marcadas com "painel" são definidas à mão no Railway; as outras vêm do `r
 | `CORS_ORIGINS` | ✓ | | painel | staging: `https://<painel>.pages.dev,https://*.<painel>.pages.dev`. O curinga libera os previews e é recusado em produção |
 | `DATABASE_URL` | ✓ | | painel | Supabase, porta **6543** (abaixo) |
 | `DIRECT_URL` | ✓ | | painel | Supabase, porta **5432** (abaixo). Só as migrations usam |
+| `REDIS_URL` | ✓ | | `railway.ts` | Referência ao Redis do próprio projeto |
+| `TRUST_PROXY` | ✓ | | `railway.ts` | `true`: o rate limit por IP lê o `X-Real-IP`, que a borda do Railway sobrescreve |
+| `WEB_BASE_URL` | ✓ | | painel | Endereço do painel, sem barra no fim. É para onde apontam os links dos e-mails |
+| `RESEND_API_KEY` | ✓ | | painel | Chave do Resend só com permissão de envio |
+| `MAIL_FROM` | ✓ | | painel | `UPON <onboarding@resend.dev>` enquanto não houver domínio próprio |
+| `JWT_PRIVATE_KEY` | ✓ | | painel | Chave EC P-256 (PEM) em base64, **diferente em cada ambiente** |
+| `JWT_ACTIVE_KID` | ✓ | | painel | Identificador da chave, como `staging-1` |
 
-O Redis já é criado, mas nenhum código o usa ainda; `REDIS_URL` entra no `railway.ts` na primeira sessão que precisar.
+Sem uma dessas variáveis, a versão nova da API não sobe e a atual continua no ar.
+
+### E-mail e chave do JWT (antes do merge da S1-01)
+
+1. Criar a conta gratuita no Resend e uma chave de API com permissão *Sending access*. **Sem domínio próprio (D13), o Resend só entrega no e-mail da própria conta**: em staging, cadastre-se com ele.
+2. Gerar a chave do JWT no Git Bash e colar a saída no Railway, sem salvá-la em outro lugar:
+   ```bash
+   openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 | base64 -w0
+   ```
+3. No Railway, ambiente `staging`, serviço `api`: definir as cinco variáveis marcadas com "painel" que faltam.
+4. No PowerShell, na branch com o `railway.ts` novo: `config plan --environment staging`, conferir que nada é apagado, e `config apply --environment staging`.
+5. Fazer o merge. Depois, conferir que `/v1/health/ready` mostra `"redis":"ok"`.
+6. Conferir o limite por IP: seis chamadas a `/v1/auth/forgot-password` pelo Wi-Fi devem terminar em 429, e uma pelo 4G deve dar 200. Se a do 4G também der 429, a API está vendo o IP do proxy.
 
 ### Banco (Supabase)
 

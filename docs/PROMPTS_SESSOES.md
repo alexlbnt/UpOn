@@ -302,6 +302,7 @@ Leia: PLANEJAMENTO §2.6 (Painel), RF09, RN26 e US12; ADR-006 e ADR-009.
 Objetivo: fechar o Sprint 1.
 Escopo:
 - Painel: login com o refresh em cookie (credentials include), access só em memória, renovação silenciosa ao carregar e no 401, logout; rotas protegidas no TanStack Router; área /admin exigindo platformRole. CORS e cookie testados com origens de dev.
+- Páginas públicas que os links dos e-mails da S1-01 abrem: /verificar-email e /redefinir-senha (token lido do fragmento #token= e removido da barra de endereço) e /esqueci-a-senha. Funcionam também para quem só usa o app.
 - Exclusão de conta: DELETE /v1/me (com confirmação por senha) → revoga sessões, apaga ou anonimiza os dados pessoais conforme RN26 (deixe ganchos para resgates e para o vínculo de dono único, que ainda não existem, e registre a pendência). Tela no perfil do app com confirmação.
 - Testes de integração da exclusão.
 Pronto quando: US02 e US12 atendidas; testes cobrem rotação, reuso e expiração (S1-02) e exclusão; o token nunca aparece em log. Sprint 1 marcado como concluído no CLAUDE.md.

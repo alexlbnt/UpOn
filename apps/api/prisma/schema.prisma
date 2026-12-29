@@ -39,12 +39,29 @@ enum SessionClient {
   @@map("session_client")
 }
 
+/// Igual ao `ConsentType` do contrato (RF13).
+enum ConsentType {
+  TERMS
+  PRIVACY
+  MARKETING
+
+  @@map("consent_type")
+}
+
+/// Só da API: igual ao `AuthTokenPurpose` do domínio de auth.
+enum AuthTokenPurpose {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+
+  @@map("auth_token_purpose")
+}
+
 model User {
   id              String       @id @default(uuid(7)) @db.Uuid
   /// Sempre em minúsculas: a migration tem CHECK (email = lower(email)).
   email           String       @unique
   emailVerifiedAt DateTime?    @map("email_verified_at") @db.Timestamptz(3)
-  /// Argon2id (S1-01).
+  /// Argon2id.
   passwordHash    String       @map("password_hash")
   name            String
   phone           String?
@@ -54,7 +71,9 @@ model User {
   /// Exclusão lógica.
   deletedAt       DateTime?    @map("deleted_at") @db.Timestamptz(3)
 
-  sessions Session[]
+  sessions   Session[]
+  consents   Consent[]
+  authTokens AuthToken[]
 
   @@map("users")
 }
@@ -77,4 +96,34 @@ model Session {
   @@index([userId])
   @@index([familyId])
   @@map("sessions")
+}
+
+/// Aceite de um texto legal, com a versão aceita. Nunca é alterado.
+model Consent {
+  id         String      @id @default(uuid(7)) @db.Uuid
+  userId     String      @map("user_id") @db.Uuid
+  type       ConsentType
+  version    String
+  acceptedAt DateTime    @map("accepted_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type, version])
+  @@map("consents")
+}
+
+/// Token enviado por e-mail (verificação e redefinição de senha). Um por usuário e finalidade:
+/// pedir outro substitui o anterior. O uso apaga a linha, o que garante o uso único.
+model AuthToken {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  purpose   AuthTokenPurpose
+  /// SHA-256 do token. O valor original nunca é gravado.
+  tokenHash String           @unique @map("token_hash")
+  expiresAt DateTime         @map("expires_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, purpose])
+  @@map("auth_tokens")
 }

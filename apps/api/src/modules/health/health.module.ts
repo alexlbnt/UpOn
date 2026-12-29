@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { PrismaService } from '../../infra/prisma/prisma.service.js';
+import { RedisService } from '../../infra/redis/redis.service.js';
 import {
   READINESS_CHECKS,
   type ReadinessCheck,
@@ -12,12 +13,12 @@ import { HealthController } from './http/health.controller.js';
   controllers: [HealthController],
   providers: [
     ReadinessService,
-    // O Redis entra aqui quando existir.
     {
       provide: READINESS_CHECKS,
-      inject: [PrismaService],
-      useFactory: (prisma: PrismaService): ReadinessCheck[] => [
+      inject: [PrismaService, RedisService],
+      useFactory: (prisma: PrismaService, redis: RedisService): ReadinessCheck[] => [
         { name: 'database', check: () => prisma.$queryRaw`SELECT 1` },
+        { name: 'redis', check: () => redis.ping() },
       ],
     },
   ],

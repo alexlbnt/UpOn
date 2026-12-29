@@ -9,7 +9,7 @@
   "scripts": {
     "prepare": "lefthook install || echo Hooks do git nao instalados",
     "dev": "turbo run dev",
-    "infra:up": "docker compose --env-file .env -f infra/docker/docker-compose.yml up -d --wait postgres redis storage && docker compose --env-file .env -f infra/docker/docker-compose.yml run --rm storage-init",
+    "infra:up": "docker compose --env-file .env -f infra/docker/docker-compose.yml up -d --wait postgres redis storage mailpit && docker compose --env-file .env -f infra/docker/docker-compose.yml run --rm storage-init",
     "infra:down": "docker compose -f infra/docker/docker-compose.yml down",
     "build": "turbo run build",
     "lint": "turbo run lint lint:root",
