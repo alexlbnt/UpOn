@@ -1,3 +1,5 @@
+import { createPrivateKey } from 'node:crypto';
+
 import { z } from 'zod';
 
 import { isValidWildcardOrigin, isWildcardOrigin } from '../../common/http/cors-origins.js';
@@ -33,10 +35,35 @@ const postgresUrlSchema = z
     error: 'use uma URL postgresql://',
   });
 
+const redisUrlSchema = z
+  .string()
+  .refine((value) => /^rediss?:$/.test(URL.parse(value)?.protocol ?? ''), {
+    error: 'use uma URL redis:// ou rediss://',
+  });
+
+const httpUrlSchema = z.url({ protocol: /^https?$/, error: 'use uma URL http(s)://' });
+
+/** Chave privada EC P-256 em PEM, guardada em base64 para caber em uma linha. */
+const jwtPrivateKeySchema = z
+  .string()
+  .transform((value) => Buffer.from(value, 'base64').toString('utf8'))
+  .refine(isP256PrivateKey, { error: 'use uma chave privada EC P-256 (PEM) em base64' });
+
+function isP256PrivateKey(pem: string): boolean {
+  try {
+    return createPrivateKey(pem).asymmetricKeyDetails?.namedCurve === 'prime256v1';
+  } catch {
+    return false;
+  }
+}
+
+/** No `.env`, variável opcional sem valor fica como texto vazio. */
+const emptyAsMissing = (value: unknown) => (value === '' ? undefined : value);
+
 const workerShape = {
   NODE_ENV: nodeEnvSchema,
   /** Ambiente de publicação. Staging também roda com `NODE_ENV=production`. */
-  APP_ENV: z.preprocess((value) => (value === '' ? undefined : value), appEnvSchema.optional()),
+  APP_ENV: z.preprocess(emptyAsMissing, appEnvSchema.optional()),
   LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal', 'silent']).default('info'),
 };
 
@@ -59,12 +86,33 @@ export const apiEnvSchema = z
     CORS_ORIGINS: corsOriginsSchema,
     /** Conexão da API: em staging e produção, o pooler. As migrations usam a `DIRECT_URL`. */
     DATABASE_URL: postgresUrlSchema,
+    REDIS_URL: redisUrlSchema,
+    /** Liga o uso do `X-Real-IP` no rate limit. Só atrás de um proxy que sobrescreva o cabeçalho. */
+    TRUST_PROXY: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((value) => value === 'true'),
+    /** Endereço do painel, onde abrem os links dos e-mails. */
+    WEB_BASE_URL: httpUrlSchema,
+    MAIL_FROM: z.string().min(1),
+    /** Obrigatória em staging e produção. Sem ela, o envio vai para o Mailpit. */
+    RESEND_API_KEY: z.preprocess(emptyAsMissing, z.string().optional()),
+    MAILPIT_URL: httpUrlSchema.default('http://localhost:8025'),
+    JWT_PRIVATE_KEY: jwtPrivateKeySchema,
+    JWT_ACTIVE_KID: z.string().min(1),
+    JWT_ISSUER: z.string().min(1).default('upon-api'),
+    JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().positive().default(900),
+    REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(30),
   })
   .transform(withAppEnv)
   // Os previews do painel mudam de endereço a cada PR. Produção tem endereço fixo.
   .refine((env) => env.APP_ENV !== 'production' || !env.CORS_ORIGINS.some(isWildcardOrigin), {
     path: ['CORS_ORIGINS'],
     error: 'curinga não é aceito em produção',
+  })
+  .refine((env) => !['staging', 'production'].includes(env.APP_ENV) || env.RESEND_API_KEY, {
+    path: ['RESEND_API_KEY'],
+    error: 'obrigatória em staging e produção',
   });
 export type ApiEnv = z.infer<typeof apiEnvSchema>;
 

@@ -19,6 +19,8 @@ export class PrismaService extends PrismaClient implements OnApplicationShutdown
   constructor(config: ConfigService<ApiEnv, true>) {
     const logger = new Logger(PrismaService.name);
     super({
+      // O formato padrão põe os argumentos da consulta (e-mail, hash da senha) na mensagem de erro.
+      errorFormat: 'minimal',
       adapter: new PrismaPg(
         {
           connectionString: config.get('DATABASE_URL', { infer: true }),

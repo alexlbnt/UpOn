@@ -2,6 +2,8 @@
   "extends": "@upon/config/tsconfig/node.json",
   "compilerOptions": {
     "noEmit": true,
+    // Templates de e-mail.
+    "jsx": "react-jsx",
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     // O client gerado e os scripts de prisma/ importam com `.ts`, para o Node rodar sem build.

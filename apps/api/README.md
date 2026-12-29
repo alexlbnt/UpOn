@@ -7,7 +7,7 @@ API do UPON em NestJS + Fastify. Um build, dois processos (ADR-002):
 | `api` | `src/main.ts` | HTTP | `pnpm --filter @upon/api dev` | `node dist/main.js` |
 | `worker` | `src/worker.ts` | Consumidores BullMQ e cron, sem HTTP | `pnpm --filter @upon/api dev:worker` | `node dist/worker.js` |
 
-Antes da primeira execução, com a infraestrutura no ar (`pnpm infra:up`): `pnpm --filter @upon/api prisma:migrate` e `pnpm --filter @upon/api db:seed`.
+Antes da primeira execução, crie a `JWT_PRIVATE_KEY` no `.env` (comandos no `.env.example`) e, com a infraestrutura no ar (`pnpm infra:up`): `pnpm --filter @upon/api prisma:migrate` e `pnpm --filter @upon/api db:seed`.
 
 Em dev, as variáveis vêm do `.env` da raiz. Com a API no ar: <http://localhost:3000/v1/health/live> e <http://localhost:3000/docs>.
 
@@ -21,7 +21,7 @@ src/
 ├── swagger.ts                     # documento OpenAPI (usado no /docs e no openapi.json)
 ├── openapi.ts                     # gera o documento sem servidor nem banco (`pnpm api:generate`)
 ├── common/                        # transversal ao HTTP: errors, filters, http; guards, interceptors e decorators
-├── infra/                         # recursos técnicos sem regra de negócio: config, logger, prisma; depois Redis…
+├── infra/                         # recursos técnicos sem regra de negócio: config, logger, prisma, redis, mailer, throttler
 ├── generated/                     # client do Prisma, fora do git (`prisma:generate`)
 └── modules/<módulo>/              # negócio
 ```
@@ -44,8 +44,11 @@ src/
 - **Contrato:** mudou rota, DTO ou schema, rode `pnpm api:generate` na raiz e versione o resultado. O nome do controller e do método vira o nome do hook (`HealthController.live` → `useHealthLive`), então renomeá-los quebra o app e o painel. Problem Details já é a resposta de erro padrão de toda rota.
 - **Erros:** o filtro global responde `application/problem+json`. Validação vira 422 com `errors[]`. Erros 5xx nunca mostram a mensagem interna: o detalhe só vai para o log.
 - **`X-Request-Id`:** aceita o recebido se tiver de 8 a 64 letras, números, `-` ou `_`; senão, gera um UUID. É o `req.id` dos logs.
-- **Logs:** JSON (pino). `authorization`, `cookie`, `password`, `accessToken` e `refreshToken` são ocultados até dois níveis de profundidade. Mesmo assim, não registre corpos inteiros.
+- **Logs:** JSON (pino). `authorization`, `cookie`, `password`, `token`, `accessToken`, `refreshToken` e os hashes são ocultados até dois níveis de profundidade. Mesmo assim, não registre corpos inteiros.
 - **Config:** variável nova entra em `src/infra/config/env.ts` e no `.env.example`. O processo não sobe se faltar alguma.
+- **Erros de domínio:** lance `DomainError` com um `code` do contrato e dê a ele um status em `common/errors/to-problem-details.ts`.
+- **Rate limit:** `@UseGuards(ThrottlerGuard)` no controller (10 por minuto por IP em cada rota) e `@Throttle` para outro limite.
+- **Depois da resposta:** `BackgroundTasks` roda tarefas que podem se perder se o processo cair. O que não pode vai para uma fila.
 - **Readiness:** dependência nova entra em `READINESS_CHECKS` (`modules/health/health.module.ts`).
 - **Imports** relativos terminam em `.js` (ESM). Classe injetada pelo Nest é import normal, não `import type`.
 
@@ -63,7 +66,7 @@ Schema em `prisma/schema.prisma` e migrations em `prisma/migrations`. A API cone
 
 - **Migration nova:** `pnpm --filter @upon/api prisma:migrate --name <nome> --create-only`, revise o SQL e rode `prisma:migrate` para aplicar. `CHECK`, extensões e índices parciais são escritos à mão no arquivo, com um comentário.
 - **`db:seed` e `db:reset`** só rodam com o banco em `localhost`.
-- **Contas do seed:** `admin@example.com` (admin da plataforma), `ana@`, `bruno@` e `carla@example.com`. A senha é um placeholder que não é um hash válido: não dá para entrar com elas até a S1-01 gravar o Argon2id.
+- **Contas do seed:** `admin@example.com` (admin da plataforma), `ana@`, `bruno@` e `carla@example.com`. Senha de todas: `upon-dev-123`.
 - **Ids:** o UUID v7 é gerado pelo client do Prisma, não pelo banco. SQL bruto precisa informar o id.
 - **E-mail:** sempre em minúsculas (`CHECK` no banco). Normalize antes de gravar e de buscar.
 - **Enums:** iguais aos de `@upon/contracts`; um teste acusa diferença.
@@ -80,9 +83,31 @@ Já habilitado (`previewFeatures = ["typedSql"]`), ainda sem consultas. Para a p
 
 O CI e o build do Docker hoje geram o client sem banco. Quando houver a primeira consulta, será preciso dar um banco a eles ou versionar o código gerado.
 
+## Autenticação (`modules/auth`)
+
+| Rota (`POST /v1/auth/…`) | Resposta | Limite por IP |
+|---|---|---|
+| `register` | 202, igual se o e-mail já tiver conta (o dono recebe um aviso) | 10/h |
+| `login` | 200 com access e refresh token | 10/min |
+| `verify-email`, `reset-password` | 204, ou 400 `INVALID_TOKEN` | 10/min |
+| `resend-verification`, `forgot-password` | sempre 200 | 5/h |
+
+- **Links dos e-mails:** abrem `/verificar-email`, `/redefinir-senha` e `/esqueci-a-senha` no painel (páginas da S1-04), com o token no fragmento (`#token=`), que não vai para logs de servidor.
+- **Tokens:** verificação vale 24 h e redefinição, 1 h. Um por usuário e finalidade; o uso apaga a linha.
+- **Bloqueio por conta:** a partir da 5ª falha, espera de 1 min que dobra até 1 h. Redefinir a senha libera.
+- **E-mails por destinatário:** no máximo 3 por hora de cada tipo.
+- **Testar em dev:** cadastre-se em <http://localhost:3000/docs>, abra o e-mail em <http://localhost:8025>, copie o valor depois de `#token=` e use em `verify-email`.
+
 ## Testes
 
-`pnpm --filter @upon/api test`: unidade em `src/**/*.test.ts` e e2e em `test/**/*.e2e.test.ts`, com o app em memória. Nenhum teste usa o banco da máquina.
+`pnpm --filter @upon/api test` roda tudo e **exige o Docker**. Nenhum teste usa o banco ou o Redis da máquina.
+
+| Projeto do Vitest | Arquivos | Dependências |
+|---|---|---|
+| `unit` | `src/**/*.test.ts` e `test/**/*.e2e.test.ts` (app em memória) | nenhuma |
+| `integration` | `test/integration/**/*.int.test.ts` | Postgres e Redis descartáveis (Testcontainers) |
+
+Só um deles: `pnpm --filter @upon/api exec vitest run --project unit`.
 
 ## Docker
 
@@ -90,8 +115,9 @@ A partir da raiz:
 
 ```bash
 docker build -f infra/docker/Dockerfile -t upon-api .
-docker run --rm -p 3000:3000 -e PORT=3000 -e CORS_ORIGINS=http://localhost:5173 \
-  -e DATABASE_URL=postgresql://upon:upon@host.docker.internal:5433/upon upon-api
+docker run --rm -p 3000:3000 --env-file .env -e NODE_ENV=production -e APP_ENV=development \
+  -e DATABASE_URL=postgresql://upon:upon@host.docker.internal:5433/upon \
+  -e REDIS_URL=redis://host.docker.internal:6379 upon-api
 docker run --rm upon-api node dist/worker.js
 docker run --rm -e DIRECT_URL=postgresql://upon:upon@host.docker.internal:5433/upon upon-api \
   ./node_modules/.bin/prisma migrate deploy
