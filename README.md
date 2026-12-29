@@ -2,7 +2,7 @@
 
 Plataforma de cupons de desconto locais. Estabelecimentos publicam ofertas; consumidores resgatam cupons para a carteira no app e os usam no caixa com um QR rotativo, validado pelo funcionário no modo lojista do mesmo app.
 
-> Em desenvolvimento — Fase 0 (fundação).
+> Em desenvolvimento — Fase 0 (fundação) concluída; a seguir, autenticação (S1).
 
 ## Stack
 
