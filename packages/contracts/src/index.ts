@@ -1,3 +1,4 @@
+export * from './auth/auth.js';
 export * from './auth/enums.js';
 export * from './claims/enums.js';
 export * from './common/error-codes.js';

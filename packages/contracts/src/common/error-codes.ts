@@ -17,6 +17,9 @@ export const errorCodeSchema = z
     'RATE_LIMITED',
     'INTERNAL_ERROR',
     // Autenticação
+    'INVALID_CREDENTIALS',
+    'INVALID_TOKEN',
+    'ACCOUNT_SUSPENDED',
     'TOKEN_EXPIRED',
     'SESSION_REVOKED',
     // Resgate e validação

@@ -9,3 +9,8 @@ export const PlatformRole = platformRoleSchema.enum;
 export const userStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'DELETED']);
 export type UserStatus = z.infer<typeof userStatusSchema>;
 export const UserStatus = userStatusSchema.enum;
+
+/** Tipo de consentimento registrado (RF13). */
+export const consentTypeSchema = z.enum(['TERMS', 'PRIVACY', 'MARKETING']);
+export type ConsentType = z.infer<typeof consentTypeSchema>;
+export const ConsentType = consentTypeSchema.enum;
