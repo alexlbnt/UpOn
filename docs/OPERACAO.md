@@ -148,10 +148,12 @@ Os nomes de menus podem variar.
 
 ### 4.6 App no aparelho
 
-- [ ] Com a `main` atualizada e sem alterações locais, em `apps/mobile`:
-  ```bash
+- [ ] Com a `main` atualizada e sem alterações locais, em `apps/mobile`, no PowerShell:
+  ```powershell
+  $env:EXPO_PUBLIC_API_URL = '<API_URL>'
   npx eas-cli@28.5.0 build --profile preview --platform android
   ```
+  A variável é necessária no terminal, mesmo já estando no EAS: o `eas-cli` lê o `app.config.ts` antes de baixar as variáveis.
   Na primeira vez, aceite a criação da keystore pelo EAS.
 - [ ] Abrir o link do build no Android, permitir a instalação de fontes desconhecidas e instalar o APK.
 
@@ -188,6 +190,7 @@ Valores conferidos em 28/12/2026; confirme na página de preços antes de contra
 | `ENETUNREACH` | Foi usada a conexão direta do Supabase, que é só IPv6 |
 | `/health/ready` com `"database":"error"` depois de dias parado | Projeto do Supabase pausado |
 | Painel abre, mas não fala com a API | Endereço do painel fora do `CORS_ORIGINS`, ou API acordando |
+| `eas-cli` falha com `config --json --type public exited with non-zero code` | `EXPO_PUBLIC_API_URL` ausente no terminal ou no passo do workflow |
 | O update não chega ao app | O build é de outro fingerprint (mudou dependência ou config nativa): gere um build novo |
 
 ## 7. Pendente para produção
