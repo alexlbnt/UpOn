@@ -2,7 +2,7 @@
 
 Ambientes, deploy, variáveis e custos. Nenhum valor secreto entra aqui: o repositório é público.
 
-> **Situação (28/12/2026):** contas do staging criadas (Supabase, Railway, Cloudflare e Expo); faltam o GitHub (4.5), o app no aparelho (4.6) e a conferência (4.7). O deploy fica desligado até `STAGING_ENABLED` valer `true` no GitHub.
+> **Situação (28/12/2026):** staging no ar, com deploy automático a cada merge na `main` com CI verde (`STAGING_ENABLED` = `true`). Produção só preparada, sem contas.
 
 ## 1. Ambientes
 
@@ -139,32 +139,32 @@ Os nomes de menus podem variar.
 
 ### 4.5 GitHub
 
-- [ ] Criar os ambientes e preencher a tabela da seção 3:
+- [x] Criar os ambientes e preencher a tabela da seção 3:
   - `staging`: só a branch `main`;
   - `preview`: sem restrição de branch;
-  - `production` (pode ficar para depois): você como *required reviewer* e só tags `v*`.
-- [ ] Depois do PR do `EAS_PROJECT_ID`, criar a variável do repositório `STAGING_ENABLED` = `true`.
-- [ ] Actions → *CD staging* → *Run workflow*.
+  - `production` (**ainda não criado**; pode ficar para depois): você como *required reviewer* e só tags `v*`.
+- [x] Depois do PR do `EAS_PROJECT_ID`, criar a variável do repositório `STAGING_ENABLED` = `true`.
+- [x] Actions → *CD staging* → *Run workflow*.
 
 ### 4.6 App no aparelho
 
-- [ ] Com a `main` atualizada e sem alterações locais, em `apps/mobile`, no PowerShell:
+- [x] Com a `main` atualizada e sem alterações locais, em `apps/mobile`, no PowerShell:
   ```powershell
   $env:EXPO_PUBLIC_API_URL = '<API_URL>'
   npx eas-cli@28.5.0 build --profile preview --platform android
   ```
   A variável é necessária no terminal, mesmo já estando no EAS: o `eas-cli` lê o `app.config.ts` antes de baixar as variáveis.
   Na primeira vez, aceite a criação da keystore pelo EAS.
-- [ ] Abrir o link do build no Android, permitir a instalação de fontes desconhecidas e instalar o APK.
+- [x] Abrir o link do build no Android, permitir a instalação de fontes desconhecidas e instalar o APK.
 
 **iPhone:** exige conta paga da Apple (US$ 99/ano), adiada na D13. Até lá, use o Expo Go.
 
 ### 4.7 Conferência (fecha a Fase 0)
 
-- [ ] `<API_URL>/v1/health/ready` responde `"status":"ok"` com `"database":"ok"`.
-- [ ] O painel de staging abre e mostra a versão da API.
-- [ ] O APK mostra a versão da API de staging.
-- [ ] Um PR que mude o painel ganha um preview que também mostra a versão da API.
+- [x] `<API_URL>/v1/health/ready` responde `"status":"ok"` com `"database":"ok"`.
+- [x] O painel de staging abre e mostra a versão da API.
+- [x] O APK mostra a versão da API de staging.
+- [x] Um PR que mude o painel ganha um preview que também mostra a versão da API.
 
 ## 5. Limites e alertas de gasto
 
