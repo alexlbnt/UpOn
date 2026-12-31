@@ -10,3 +10,4 @@ export * from './health/health.js';
 export * from './merchants/enums.js';
 export * from './offers/enums.js';
 export * from './users/enums.js';
+export * from './users/me.js';
