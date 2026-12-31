@@ -2,17 +2,15 @@ import { createHash, createPublicKey, randomUUID } from 'node:crypto';
 
 import { JwtService } from '@nestjs/jwt';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
-import { Test } from '@nestjs/testing';
 import { authTokensSchema, problemDetailsSchema } from '@upon/contracts';
-import { PARAMS_PROVIDER_TOKEN } from 'nestjs-pino';
-import { afterAll, beforeAll, beforeEach, describe, expect, inject, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { BackgroundTasks } from '../../src/infra/background-tasks.service.js';
-import { pinoHttpOptions } from '../../src/infra/logger/logger.module.js';
 import { Mailer, type MailMessage } from '../../src/infra/mailer/mailer.js';
 import { PrismaService } from '../../src/infra/prisma/prisma.service.js';
 import { RedisService } from '../../src/infra/redis/redis.service.js';
 import { hashOpaqueToken } from '../../src/modules/auth/domain/opaque-token.js';
+import { startApp } from './start-app.js';
 
 class FakeMailer extends Mailer {
   readonly sent: MailMessage[] = [];
@@ -24,6 +22,9 @@ class FakeMailer extends Mailer {
     return Promise.resolve();
   }
 }
+
+/** No app, o refresh vem sempre no corpo. */
+const mobileTokensSchema = authTokensSchema.required();
 
 const PASSWORD = 'senha-original-1';
 const NEW_PASSWORD = 'senha-trocada-2';
@@ -38,28 +39,7 @@ let ip: string;
 let ipCounter = 0;
 
 beforeAll(async () => {
-  // A config é lida na importação do AppModule.
-  vi.stubEnv('DATABASE_URL', inject('databaseUrl'));
-  vi.stubEnv('REDIS_URL', inject('redisUrl'));
-  const { AppModule } = await import('../../src/app.module.js');
-  const { configureApp, createHttpAdapter } = await import('../../src/configure-app.js');
-
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(Mailer)
-    .useValue(mailer)
-    // As opções reais do log, no nível mais detalhado, gravando na memória.
-    .overrideProvider(PARAMS_PROVIDER_TOKEN)
-    .useValue({
-      pinoHttp: [
-        pinoHttpOptions('api', 'test', 'trace'),
-        { write: (line: string) => void logs.push(line) },
-      ],
-    })
-    .compile();
-  app = moduleRef.createNestApplication<NestFastifyApplication>(createHttpAdapter());
-  await configureApp(app);
-  await app.init();
-  await app.getHttpAdapter().getInstance().ready();
+  app = await startApp({ logs, mailer });
   prisma = app.get(PrismaService);
   redis = app.get(RedisService);
 });
@@ -210,7 +190,7 @@ describe('login', () => {
     await register();
     const response = await login();
     expect(response.statusCode).toBe(200);
-    const tokens = authTokensSchema.parse(response.json());
+    const tokens = mobileTokensSchema.parse(response.json());
 
     const user = await findUser();
     const [session] = user.sessions;
@@ -290,7 +270,7 @@ describe('bloqueio progressivo', () => {
           method: 'POST',
           url: '/v1/auth/login',
           headers: { 'x-real-ip': `198.51.100.${i + 1}` },
-          payload: { email, password: 'senha-errada', client: 'WEB' },
+          payload: { email, password: 'senha-errada', client: 'MOBILE' },
         });
         statuses.push(response.statusCode);
       }),
@@ -388,7 +368,7 @@ it('nenhuma senha, hash ou token aparece nos logs, nem em caso de erro', async (
   await post('verify-email', { token: lastToken() });
   await post('verify-email', { token: lastToken() });
   await login('senha-errada');
-  const tokens = authTokensSchema.parse((await login()).json());
+  const tokens = mobileTokensSchema.parse((await login()).json());
   secrets.add(tokens.accessToken).add(tokens.refreshToken);
   await post('forgot-password', { email });
   secrets.add(lastToken());

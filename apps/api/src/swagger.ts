@@ -16,6 +16,9 @@ export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
     .setOpenAPIVersion('3.1.0')
     .setTitle('UPON API')
     .setVersion(API_VERSION)
+    // Vale para toda rota; as `@Public()` declaram que não precisam.
+    .addBearerAuth()
+    .addSecurityRequirements('bearer')
     .addGlobalResponse({
       status: 'default',
       description: 'Erro (Problem Details, RFC 9457)',

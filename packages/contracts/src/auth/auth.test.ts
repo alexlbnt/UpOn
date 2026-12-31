@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  authTokensSchema,
   forgotPasswordRequestSchema,
   loginRequestSchema,
+  refreshRequestSchema,
   registerRequestSchema,
   resetPasswordRequestSchema,
 } from './auth.js';
@@ -57,4 +59,10 @@ it('normaliza o e-mail também na recuperação', () => {
   expect(forgotPasswordRequestSchema.parse({ email: 'ANA@example.com ' }).email).toBe(
     'ana@example.com',
   );
+});
+
+it('o refresh token é opcional: no painel ele só trafega no cookie', () => {
+  expect(refreshRequestSchema.parse({})).toEqual({});
+  expect(refreshRequestSchema.safeParse({ refreshToken: '' }).success).toBe(false);
+  expect(authTokensSchema.safeParse({ accessToken: 'a', expiresIn: 900 }).success).toBe(true);
 });

@@ -59,8 +59,9 @@ As marcadas com "painel" são definidas à mão no Railway; as outras vêm do `r
 | `MAIL_FROM` | ✓ | | painel | `UPON <onboarding@resend.dev>` enquanto não houver domínio próprio |
 | `JWT_PRIVATE_KEY` | ✓ | | painel | Chave EC P-256 (PEM) em base64, **diferente em cada ambiente** |
 | `JWT_ACTIVE_KID` | ✓ | | painel | Identificador da chave, como `staging-1` |
+| `JWT_PUBLIC_KEYS` | ✓ | | painel | Opcional. Só durante a troca da chave (abaixo) |
 
-Sem uma dessas variáveis, a versão nova da API não sobe e a atual continua no ar.
+Sem uma dessas variáveis, exceto as opcionais, a versão nova da API não sobe e a atual continua no ar.
 
 ### E-mail e chave do JWT (antes do merge da S1-01)
 
@@ -73,6 +74,22 @@ Sem uma dessas variáveis, a versão nova da API não sobe e a atual continua no
 4. No PowerShell, na branch com o `railway.ts` novo: `config plan --environment staging`, conferir que nada é apagado, e `config apply --environment staging`.
 5. Fazer o merge. Depois, conferir que `/v1/health/ready` mostra `"redis":"ok"`.
 6. Conferir o limite por IP: seis chamadas a `/v1/auth/forgot-password` pelo Wi-Fi devem terminar em 429, e uma pelo 4G deve dar 200. Se a do 4G também der 429, a API está vendo o IP do proxy.
+
+### Trocar a chave do JWT
+
+Ninguém é deslogado: os tokens emitidos com a chave antiga continuam aceitos até vencer (15 min).
+
+1. No Git Bash, gerar a chave nova. O primeiro comando mostra a privada, em base64; o segundo, a pública dela:
+   ```bash
+   openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 | tee nova.pem | base64 -w0; echo
+   openssl pkey -in nova.pem -pubout | base64 -w0; echo
+   ```
+2. Pegar também a pública da chave **atual**: `echo '<JWT_PRIVATE_KEY atual>' | base64 -d | openssl pkey -pubout | base64 -w0`.
+3. Preparar: definir `JWT_PUBLIC_KEYS` como `{"<kid nova>":"<pública nova>"}` e publicar. A API passa a aceitar a chave nova, sem usá-la ainda.
+4. Trocar, de uma vez só: `JWT_PRIVATE_KEY` e `JWT_ACTIVE_KID` com os valores novos, e `JWT_PUBLIC_KEYS` como `{"<kid atual>":"<pública atual>"}`. Publicar. A `kid` ativa não pode aparecer em `JWT_PUBLIC_KEYS`: a API não sobe.
+5. Depois de 15 minutos, esvaziar `JWT_PUBLIC_KEYS`, publicar e apagar o `nova.pem`.
+
+**Chave vazada:** pule o passo 3 e deixe `JWT_PUBLIC_KEYS` vazia no passo 4. Os tokens antigos param de valer na hora, com `UNAUTHENTICATED`, e quem estava usando o app ou o painel pode precisar entrar de novo.
 
 ### Banco (Supabase)
 

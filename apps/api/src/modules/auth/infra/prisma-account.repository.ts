@@ -1,16 +1,9 @@
-import { randomUUIDv7 } from 'node:crypto';
-
 import { Injectable } from '@nestjs/common';
 import { UserStatus } from '@upon/contracts';
 
 import { Prisma } from '../../../generated/prisma/client.js';
 import { PrismaService } from '../../../infra/prisma/prisma.service.js';
-import {
-  AccountRepository,
-  type MailRecipient,
-  type NewAccount,
-  type NewSession,
-} from '../application/ports.js';
+import { AccountRepository, type MailRecipient, type NewAccount } from '../application/ports.js';
 import type { Account } from '../domain/account.js';
 import { AuthTokenPurpose, type AuthTokenRecord } from '../domain/auth-token.js';
 
@@ -96,14 +89,6 @@ export class PrismaAccountRepository extends AccountRepository {
       });
       return email;
     });
-  }
-
-  async createSession(session: NewSession): Promise<string> {
-    const { id } = await this.prisma.session.create({
-      data: { ...session, familyId: randomUUIDv7() },
-      select: { id: true },
-    });
-    return id;
   }
 }
 

@@ -52,6 +52,8 @@ export default defineRailway((ctx) => {
       RESEND_API_KEY: preserve(),
       JWT_PRIVATE_KEY: preserve(),
       JWT_ACTIVE_KID: preserve(),
+      // Opcional: só existe durante a troca da chave (docs/OPERACAO.md).
+      JWT_PUBLIC_KEYS: preserve(),
     },
   });
 

@@ -1,8 +1,9 @@
-import type { SessionClient } from '@upon/contracts';
+import type { AuthTokens, PlatformRole, SessionClient } from '@upon/contracts';
 
 import type { Account } from '../domain/account.js';
 import type { AuthTokenPurpose, AuthTokenRecord } from '../domain/auth-token.js';
 import type { ConsentRecord } from '../domain/consents.js';
+import type { RefreshableSession, RefreshDecision } from '../domain/session.js';
 
 // Classes abstratas, e não interfaces, para servirem de token de injeção do Nest.
 
@@ -21,6 +22,22 @@ export interface NewSession {
   expiresAt: Date;
   userAgent: string | undefined;
 }
+
+/** Sessão criada por um refresh: dono, família e cliente vêm da anterior. */
+export type NextSession = Omit<NewSession, 'userId' | 'client'>;
+
+/** O que a API confere a cada requisição autenticada. */
+export type AccessSession = Pick<RefreshableSession, 'revokedAt' | 'userStatus'> & {
+  platformRole: PlatformRole;
+};
+
+export type RefreshResult = { userId: string; familyId: string } & (
+  | { decision: 'ROTATE'; sessionId: string; platformRole: PlatformRole }
+  | { decision: Exclude<RefreshDecision, 'ROTATE'> }
+);
+
+/** Par emitido no login e no refresh. A camada HTTP decide como entregar o refresh. */
+export type IssuedTokens = Required<AuthTokens>;
 
 export interface MailRecipient {
   name: string;
@@ -47,8 +64,26 @@ export abstract class AccountRepository {
     passwordHash: string,
     now: Date,
   ): Promise<string | null>;
+}
+
+export abstract class SessionRepository {
   /** Abre uma família nova de sessões e devolve o id da sessão. */
-  abstract createSession(session: NewSession): Promise<string>;
+  abstract create(session: NewSession): Promise<string>;
+  /** `null` se a sessão não existe ou é de outro usuário. */
+  abstract findForAccess(id: string, userId: string): Promise<AccessSession | null>;
+  /**
+   * Acha a sessão pelo hash, consulta `decide` e aplica a decisão, sem que outra mudança nas sessões
+   * do usuário aconteça no meio. `null` se o token é desconhecido.
+   */
+  abstract refresh(
+    refreshTokenHash: string,
+    next: NextSession,
+    decide: (session: RefreshableSession) => RefreshDecision,
+    now: Date,
+  ): Promise<RefreshResult | null>;
+  /** Revoga a família da sessão. */
+  abstract revokeFamily(userId: string, sessionId: string, now: Date): Promise<void>;
+  abstract revokeAll(userId: string, now: Date): Promise<void>;
 }
 
 export abstract class PasswordHasher {
@@ -71,6 +106,16 @@ export abstract class AttemptLimiter {
 export abstract class AccessTokenSigner {
   abstract readonly expiresIn: number;
   abstract sign(account: Pick<Account, 'id' | 'platformRole'>, sessionId: string): Promise<string>;
+}
+
+export interface AccessTokenClaims {
+  userId: string;
+  sessionId: string;
+}
+
+export abstract class AccessTokenVerifier {
+  /** Lança `TOKEN_EXPIRED` ou, para qualquer outro problema, `UNAUTHENTICATED`. */
+  abstract verify(token: string): Promise<AccessTokenClaims>;
 }
 
 export abstract class AuthMailer {

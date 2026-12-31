@@ -3,6 +3,12 @@ import { z } from 'zod';
 import { emailSchema } from '../common/primitives.js';
 import { sessionClientSchema } from './enums.js';
 
+/**
+ * Cabeçalho que o painel envia, com qualquer valor, no login e no refresh por cookie. Um formulário
+ * de outro site não consegue enviá-lo, o que barra CSRF.
+ */
+export const CSRF_HEADER = 'X-Upon-CSRF';
+
 /** Limite só para o Argon2id não receber textos enormes. */
 const PASSWORD_MAX_LENGTH = 128;
 
@@ -41,11 +47,19 @@ export const authTokensSchema = z
     accessToken: z.string().min(1),
     /** Validade do access token, em segundos. */
     expiresIn: z.int().positive(),
-    /** Valor opaco. O servidor guarda só o hash. */
-    refreshToken: z.string().min(1),
+    /** Valor opaco, só para `client: MOBILE`. O painel (`WEB`) o recebe em cookie httpOnly. */
+    refreshToken: z.string().min(1).optional(),
   })
   .meta({ id: 'AuthTokens' });
 export type AuthTokens = z.infer<typeof authTokensSchema>;
+
+export const refreshRequestSchema = z
+  .object({
+    /** Enviado pelo app. O painel manda `{}`, porque o refresh vai no cookie. */
+    refreshToken: z.string().min(1).max(128).optional(),
+  })
+  .meta({ id: 'RefreshRequest' });
+export type RefreshRequest = z.infer<typeof refreshRequestSchema>;
 
 export const verifyEmailRequestSchema = z
   .object({ token: emailedTokenSchema })

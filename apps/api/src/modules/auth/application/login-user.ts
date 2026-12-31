@@ -1,20 +1,25 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { AuthTokens, LoginRequest } from '@upon/contracts';
+import type { LoginRequest } from '@upon/contracts';
 
 import type { ApiEnv } from '../../../infra/config/env.js';
 import { assertCanLogin } from '../domain/account.js';
 import { invalidCredentials, tooManyAttempts } from '../domain/errors.js';
-import { createOpaqueToken } from '../domain/opaque-token.js';
-import { AccessTokenSigner, AccountRepository, AttemptLimiter, PasswordHasher } from './ports.js';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-const USER_AGENT_MAX_LENGTH = 255;
+import { issueRefreshToken } from '../domain/session.js';
+import {
+  AccessTokenSigner,
+  AccountRepository,
+  AttemptLimiter,
+  type IssuedTokens,
+  PasswordHasher,
+  SessionRepository,
+} from './ports.js';
 
 @Injectable()
 export class LoginUser {
   constructor(
     private readonly accounts: AccountRepository,
+    private readonly sessions: SessionRepository,
     private readonly hasher: PasswordHasher,
     private readonly limiter: AttemptLimiter,
     private readonly signer: AccessTokenSigner,
@@ -24,7 +29,7 @@ export class LoginUser {
   async execute(
     { email, password, client }: LoginRequest,
     userAgent: string | undefined,
-  ): Promise<AuthTokens> {
+  ): Promise<IssuedTokens> {
     const waitSeconds = await this.limiter.registerLogin(email);
     if (waitSeconds > 0) throw tooManyAttempts(waitSeconds);
 
@@ -34,19 +39,18 @@ export class LoginUser {
     assertCanLogin(account);
     await this.limiter.clearLogin(email);
 
-    const refreshToken = createOpaqueToken();
     const ttlDays = this.config.get('REFRESH_TOKEN_TTL_DAYS', { infer: true });
-    const sessionId = await this.accounts.createSession({
+    const { value, ...session } = issueRefreshToken(ttlDays, new Date());
+    const sessionId = await this.sessions.create({
+      ...session,
       userId: account.id,
-      refreshTokenHash: refreshToken.hash,
       client,
-      expiresAt: new Date(Date.now() + ttlDays * DAY_MS),
-      userAgent: userAgent?.slice(0, USER_AGENT_MAX_LENGTH),
+      userAgent,
     });
     return {
       accessToken: await this.signer.sign(account, sessionId),
       expiresIn: this.signer.expiresIn,
-      refreshToken: refreshToken.value,
+      refreshToken: value,
     };
   }
 }

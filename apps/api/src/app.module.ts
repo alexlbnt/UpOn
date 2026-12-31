@@ -12,6 +12,7 @@ import { RedisModule } from './infra/redis/redis.module.js';
 import { throttlerModule } from './infra/throttler/throttler.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { UsersModule } from './modules/users/users.module.js';
 
 /** Módulo raiz do processo HTTP. */
 @Module({
@@ -24,6 +25,7 @@ import { HealthModule } from './modules/health/health.module.js';
     throttlerModule,
     AuthModule,
     HealthModule,
+    UsersModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: ProblemDetailsFilter },

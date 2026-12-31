@@ -622,7 +622,7 @@ Tabelas auxiliares fora do diagrama: `CATEGORY`, `OPENING_HOUR`, `OFFER_ESTABLIS
 |---|---|
 | Access token | JWT **ES256**, 15 min, com `sub`, `sid` (sessão), `platformRole` e `kid` para rotação de chave. **Não** leva os papéis de lojista (podem mudar a qualquer momento) |
 | Refresh token | Valor **opaco aleatório** de 256 bits; o banco guarda só o **hash** (SHA-256); 30 dias; **rotação a cada uso** |
-| Detecção de reuso | Se um refresh já rotacionado for apresentado de novo, **toda a família** (`familyId`) é revogada e o usuário precisa entrar de novo |
+| Detecção de reuso | Se um refresh já rotacionado for apresentado de novo, **toda a família** (`familyId`) é revogada e o usuário precisa entrar de novo. Exceção: nos 10 s seguintes à rotação, ele ainda é aceito (ADR-014) |
 | Mobile | Os dois tokens no **SecureStore**; refresh no corpo de `POST /v1/auth/refresh` |
 | Painel | Refresh em cookie `__Host-` httpOnly, Secure, SameSite=Strict, no domínio da API; access token **só em memória**; proteção CSRF com checagem de `Origin` + cabeçalho próprio |
 | Senha | Argon2id; bloqueio progressivo após falhas (Redis) |
@@ -859,6 +859,7 @@ GET    /v1/admin/merchants?status=PENDING         POST /v1/admin/merchants/{id}/
 | **011 — Imagens no R2 com upload pré-assinado** | Evitar tráfego de imagem pela API | API emite URL pré-assinada; o cliente envia direto; um job valida e gera variações | ✅ API leve, CDN barata · ⚠️ Limpeza de uploads órfãos (job) |
 | **012 — Convenções de dados** | O app antigo tinha datas em texto e ids misturados | UUID v7; `timestamptz` UTC; dinheiro em centavos; enums no banco | ✅ Consultas e relatórios corretos · ⚠️ Conversões na exibição |
 | **013 — RustFS em dev** | As imagens do MinIO deixaram de ser distribuídas | RustFS no `docker-compose` de dev; R2 continua em staging e produção | ✅ Só API S3 padrão · ⚠️ Projeto mais novo; validar o upload também no R2 |
+| **014 — Tolerância no reuso do refresh** | Resposta perdida na rede ou duas abas derrubariam a sessão de usuários legítimos | Refresh já rotacionado ainda vale por 10 s, na mesma família | ✅ Sessão estável em rede ruim · ⚠️ Token roubado e usado nesses 10 s não é detectado na hora |
 
 ---
 

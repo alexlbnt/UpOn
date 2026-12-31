@@ -2,6 +2,7 @@ import {
   authTokensSchema,
   forgotPasswordRequestSchema,
   loginRequestSchema,
+  refreshRequestSchema,
   registerRequestSchema,
   resendVerificationRequestSchema,
   resetPasswordRequestSchema,
@@ -11,6 +12,7 @@ import { createZodDto } from 'nestjs-zod';
 
 export class RegisterRequestDto extends createZodDto(registerRequestSchema) {}
 export class LoginRequestDto extends createZodDto(loginRequestSchema) {}
+export class RefreshRequestDto extends createZodDto(refreshRequestSchema) {}
 export class AuthTokensDto extends createZodDto(authTokensSchema) {}
 export class VerifyEmailRequestDto extends createZodDto(verifyEmailRequestSchema) {}
 export class ResendVerificationRequestDto extends createZodDto(resendVerificationRequestSchema) {}

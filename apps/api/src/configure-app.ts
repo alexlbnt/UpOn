@@ -1,3 +1,4 @@
+import cookie from '@fastify/cookie';
 import helmet from '@fastify/helmet';
 import { HttpException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -46,9 +47,12 @@ export async function configureApp(app: NestFastifyApplication): Promise<void> {
     // O HTTPS é garantido na borda (HSTS); a diretiva quebraria o /docs em http local.
     contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } },
   });
+  await app.register(cookie);
   app.enableCors({
     origin: toCorsMatchers(config.get('CORS_ORIGINS', { infer: true })),
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    // O painel envia o refresh token em cookie.
+    credentials: true,
     exposedHeaders: [REQUEST_ID_HEADER],
     maxAge: 600,
   });

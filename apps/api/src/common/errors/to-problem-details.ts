@@ -20,6 +20,9 @@ const CODE_BY_STATUS: Partial<Record<number, ErrorCode>> = {
 
 /** Status dos erros de domínio. Código novo sem status aqui responde 400. */
 const STATUS_BY_CODE: Partial<Record<ErrorCode, number>> = {
+  UNAUTHENTICATED: 401,
+  TOKEN_EXPIRED: 401,
+  SESSION_REVOKED: 401,
   INVALID_CREDENTIALS: 401,
   INVALID_TOKEN: 400,
   ACCOUNT_SUSPENDED: 403,
