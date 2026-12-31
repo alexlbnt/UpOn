@@ -1,4 +1,4 @@
-import { generateKeyPairSync } from 'node:crypto';
+import { createPublicKey, generateKeyPairSync } from 'node:crypto';
 
 import { describe, expect, it } from 'vitest';
 
@@ -9,7 +9,10 @@ const pem = (namedCurve: string) =>
     .privateKey.export({ type: 'pkcs8', format: 'pem' })
     .toString();
 const base64 = (value: string) => Buffer.from(value).toString('base64');
+const publicPem = (privatePem: string) =>
+  createPublicKey(privatePem).export({ type: 'spki', format: 'pem' }).toString();
 const jwtKey = pem('P-256');
+const otherPublicKey = publicPem(pem('P-256'));
 
 const valid = {
   NODE_ENV: 'production',
@@ -40,6 +43,7 @@ describe('parseEnv', () => {
       RESEND_API_KEY: valid.RESEND_API_KEY,
       MAILPIT_URL: 'http://localhost:8025',
       JWT_PRIVATE_KEY: jwtKey,
+      JWT_PUBLIC_KEYS: {},
       JWT_ACTIVE_KID: 'teste-1',
       JWT_ISSUER: 'upon-api',
       JWT_ACCESS_TTL_SECONDS: 900,
@@ -109,6 +113,25 @@ describe('parseEnv', () => {
     }
     const dev = { ...valid, NODE_ENV: 'development', RESEND_API_KEY: '' };
     expect(parseEnv(apiEnvSchema, dev).RESEND_API_KEY).toBeUndefined();
+  });
+
+  it('lê as chaves públicas extras da rotação', () => {
+    const JWT_PUBLIC_KEYS = JSON.stringify({ 'teste-0': base64(otherPublicKey) });
+    expect(parseEnv(apiEnvSchema, { ...valid, JWT_PUBLIC_KEYS }).JWT_PUBLIC_KEYS).toEqual({
+      'teste-0': otherPublicKey,
+    });
+    expect(parseEnv(apiEnvSchema, { ...valid, JWT_PUBLIC_KEYS: '' }).JWT_PUBLIC_KEYS).toEqual({});
+  });
+
+  it.each([
+    ['texto que não é JSON', 'teste-0'],
+    ['lista', '[]'],
+    ['valor que não é chave', JSON.stringify({ 'teste-0': base64('nada') })],
+    ['curva diferente', JSON.stringify({ 'teste-0': base64(publicPem(pem('P-384'))) })],
+    ['chave privada', JSON.stringify({ 'teste-0': base64(jwtKey) })],
+    ['kid da chave ativa', JSON.stringify({ 'teste-1': base64(otherPublicKey) })],
+  ])('recusa JWT_PUBLIC_KEYS com %s', (_name, JWT_PUBLIC_KEYS) => {
+    expect(() => parseEnv(apiEnvSchema, { ...valid, JWT_PUBLIC_KEYS })).toThrow('JWT_PUBLIC_KEYS');
   });
 
   it('não mostra o valor recusado', () => {

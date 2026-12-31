@@ -21,3 +21,9 @@ export const toCorsMatchers = (origins: readonly string[]): (string | RegExp)[] 
         )
       : origin,
   );
+
+/** Mesma comparação do CORS, para quem precisa recusar a requisição, e não só esconder a resposta. */
+export const isAllowedOrigin = (origins: readonly string[], origin: string): boolean =>
+  toCorsMatchers(origins).some((matcher) =>
+    typeof matcher === 'string' ? matcher === origin : matcher.test(origin),
+  );

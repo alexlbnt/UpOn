@@ -4,10 +4,12 @@ import type { HealthResponse } from '@upon/contracts';
 import type { FastifyReply } from 'fastify';
 import { ZodResponse } from 'nestjs-zod';
 
+import { Public } from '../../../common/decorators/public.js';
 import { API_VERSION } from '../../../infra/config/version.js';
 import { ReadinessService } from '../application/readiness.service.js';
 import { HealthResponseDto } from './health.dto.js';
 
+@Public()
 @ApiTags('health')
 @Controller('health')
 export class HealthController {

@@ -20,3 +20,15 @@ export const tooManyAttempts = (retryAfterSeconds: number) =>
     'Muitas tentativas. Tente de novo mais tarde.',
     retryAfterSeconds,
   );
+
+/** Sem token, ou token que esta API não emitiu. */
+export const unauthenticated = () =>
+  new DomainError(ErrorCode.UNAUTHENTICATED, 'Entre na sua conta para continuar.');
+
+/** Só para o access token. O cliente deve renovar e repetir a chamada. */
+export const tokenExpired = () =>
+  new DomainError(ErrorCode.TOKEN_EXPIRED, 'Token de acesso vencido.');
+
+/** Sessão encerrada, ou refresh vencido, desconhecido ou reusado. O cliente deve ir para o login. */
+export const sessionRevoked = () =>
+  new DomainError(ErrorCode.SESSION_REVOKED, 'Sua sessão terminou. Entre de novo.');

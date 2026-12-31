@@ -20,7 +20,7 @@ src/
 ├── configure-app.ts               # prefixo /v1, Helmet, CORS, X-Request-Id, /docs (usado também nos e2e)
 ├── swagger.ts                     # documento OpenAPI (usado no /docs e no openapi.json)
 ├── openapi.ts                     # gera o documento sem servidor nem banco (`pnpm api:generate`)
-├── common/                        # transversal ao HTTP: errors, filters, http; guards, interceptors e decorators
+├── common/                        # transversal ao HTTP: errors, filters, http, guards, decorators e auth
 ├── infra/                         # recursos técnicos sem regra de negócio: config, logger, prisma, redis, mailer, throttler
 ├── generated/                     # client do Prisma, fora do git (`prisma:generate`)
 └── modules/<módulo>/              # negócio
@@ -47,6 +47,7 @@ src/
 - **Logs:** JSON (pino). `authorization`, `cookie`, `password`, `token`, `accessToken`, `refreshToken` e os hashes são ocultados até dois níveis de profundidade. Mesmo assim, não registre corpos inteiros.
 - **Config:** variável nova entra em `src/infra/config/env.ts` e no `.env.example`. O processo não sobe se faltar alguma.
 - **Erros de domínio:** lance `DomainError` com um `code` do contrato e dê a ele um status em `common/errors/to-problem-details.ts`.
+- **Acesso:** toda rota exige token. Para abrir uma, use `@Public()` no método e inclua a rota na lista de `test/integration/routes.int.test.ts`, que varre as rotas registradas. Quem está logado vem de `@CurrentUser() user: AuthenticatedUser`; a área admin usa `@PlatformRoles(...)`. Papel de lojista é política de domínio, no caso de uso.
 - **Rate limit:** `@UseGuards(ThrottlerGuard)` no controller (10 por minuto por IP em cada rota) e `@Throttle` para outro limite.
 - **Depois da resposta:** `BackgroundTasks` roda tarefas que podem se perder se o processo cair. O que não pode vai para uma fila.
 - **Readiness:** dependência nova entra em `READINESS_CHECKS` (`modules/health/health.module.ts`).
@@ -91,7 +92,15 @@ O CI e o build do Docker hoje geram o client sem banco. Quando houver a primeira
 | `login` | 200 com access e refresh token | 10/min |
 | `verify-email`, `reset-password` | 204, ou 400 `INVALID_TOKEN` | 10/min |
 | `resend-verification`, `forgot-password` | sempre 200 | 5/h |
+| `refresh` | 200 com um novo par de tokens | 60/min |
+| `logout`, `logout-all` (exigem token) | 204 | — |
 
+- **Sessão:** o access token vale 15 min e o refresh, 30 dias a partir do último uso. Cada refresh cria uma linha em `sessions` na mesma família; `sid` é o id da linha.
+- **A cada requisição** o guard confere no banco a sessão, a situação da conta e o papel da plataforma. Logout e suspensão valem na hora.
+- **Reuso:** um refresh já trocado ainda é aceito por 10 s (ADR-014). Depois disso, revoga a família inteira.
+- **O que o cliente faz com o erro:** `TOKEN_EXPIRED` → renovar e repetir. `SESSION_REVOKED` ou `UNAUTHENTICATED` → login. `ACCOUNT_SUSPENDED` (403) → avisar.
+- **Painel (`client: WEB`):** o refresh só trafega no cookie `__Host-upon_refresh`. `login` e `refresh` exigem `Origin` do `CORS_ORIGINS` e o cabeçalho `X-Upon-CSRF`; no `refresh`, o corpo é `{}`. O refresh de um canal não vale no outro.
+- **Troca da chave do JWT:** [`docs/OPERACAO.md`](../../docs/OPERACAO.md).
 - **Links dos e-mails:** abrem `/verificar-email`, `/redefinir-senha` e `/esqueci-a-senha` no painel (páginas da S1-04), com o token no fragmento (`#token=`), que não vai para logs de servidor.
 - **Tokens:** verificação vale 24 h e redefinição, 1 h. Um por usuário e finalidade; o uso apaga a linha.
 - **Bloqueio por conta:** a partir da 5ª falha, espera de 1 min que dobra até 1 h. Redefinir a senha libera.

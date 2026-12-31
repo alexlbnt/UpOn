@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
 import { AppModule } from '../src/app.module.js';
+import { Public } from '../src/common/decorators/public.js';
 import { configureApp, createHttpAdapter } from '../src/configure-app.js';
 import {
   READINESS_CHECKS,
@@ -16,6 +17,7 @@ import {
 class SampleDto extends createZodDto(z.object({ address: z.object({ cep: z.string() }) })) {}
 
 /** Rotas só do teste, para exercitar validação e erro inesperado. */
+@Public()
 @Controller('sample')
 class SampleController {
   @Post()
@@ -160,6 +162,8 @@ describe('cabeçalhos', () => {
     const allowed = await preflight('http://localhost:5173');
     expect(allowed.headers['access-control-allow-origin']).toBe('http://localhost:5173');
     expect(allowed.headers['access-control-allow-methods']).toContain('PATCH');
+    // O painel envia o refresh em cookie.
+    expect(allowed.headers['access-control-allow-credentials']).toBe('true');
     const denied = await preflight('https://evil.example.com');
     expect(denied.headers['access-control-allow-origin']).toBeUndefined();
   });

@@ -1,4 +1,4 @@
-import { createPrivateKey } from 'node:crypto';
+import { createPrivateKey, createPublicKey } from 'node:crypto';
 
 import { z } from 'zod';
 
@@ -43,10 +43,12 @@ const redisUrlSchema = z
 
 const httpUrlSchema = z.url({ protocol: /^https?$/, error: 'use uma URL http(s)://' });
 
+const fromBase64 = (value: string) => Buffer.from(value, 'base64').toString('utf8');
+
 /** Chave privada EC P-256 em PEM, guardada em base64 para caber em uma linha. */
 const jwtPrivateKeySchema = z
   .string()
-  .transform((value) => Buffer.from(value, 'base64').toString('utf8'))
+  .transform(fromBase64)
   .refine(isP256PrivateKey, { error: 'use uma chave privada EC P-256 (PEM) em base64' });
 
 function isP256PrivateKey(pem: string): boolean {
@@ -56,6 +58,39 @@ function isP256PrivateKey(pem: string): boolean {
     return false;
   }
 }
+
+/** Sem a checagem do cabeçalho, uma chave privada colada por engano seria aceita. */
+function isP256PublicKey(pem: string): boolean {
+  try {
+    return (
+      pem.startsWith('-----BEGIN PUBLIC KEY-----') &&
+      createPublicKey(pem).asymmetricKeyDetails?.namedCurve === 'prime256v1'
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** JSON `{ "<kid>": "<chave pública em base64>" }`. A mensagem nunca repete o valor. */
+const jwtPublicKeysSchema = z
+  .string()
+  .transform((value, ctx): unknown => {
+    try {
+      return JSON.parse(value);
+    } catch {
+      ctx.addIssue({ code: 'custom', message: 'use um JSON { "<kid>": "<chave em base64>" }' });
+      return z.NEVER;
+    }
+  })
+  .pipe(
+    z.record(
+      z.string().min(1),
+      z
+        .string()
+        .transform(fromBase64)
+        .refine(isP256PublicKey, { error: 'use chaves públicas EC P-256 (PEM) em base64' }),
+    ),
+  );
 
 /** No `.env`, variável opcional sem valor fica como texto vazio. */
 const emptyAsMissing = (value: unknown) => (value === '' ? undefined : value);
@@ -99,6 +134,8 @@ export const apiEnvSchema = z
     RESEND_API_KEY: z.preprocess(emptyAsMissing, z.string().optional()),
     MAILPIT_URL: httpUrlSchema.default('http://localhost:8025'),
     JWT_PRIVATE_KEY: jwtPrivateKeySchema,
+    /** Outras chaves aceitas durante a rotação. A pública da chave ativa sai da privada. */
+    JWT_PUBLIC_KEYS: z.preprocess((value) => emptyAsMissing(value) ?? '{}', jwtPublicKeysSchema),
     JWT_ACTIVE_KID: z.string().min(1),
     JWT_ISSUER: z.string().min(1).default('upon-api'),
     JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().positive().default(900),
@@ -113,6 +150,10 @@ export const apiEnvSchema = z
   .refine((env) => !['staging', 'production'].includes(env.APP_ENV) || env.RESEND_API_KEY, {
     path: ['RESEND_API_KEY'],
     error: 'obrigatória em staging e produção',
+  })
+  .refine((env) => !Object.hasOwn(env.JWT_PUBLIC_KEYS, env.JWT_ACTIVE_KID), {
+    path: ['JWT_PUBLIC_KEYS'],
+    error: 'não repita a kid da JWT_ACTIVE_KID',
   });
 export type ApiEnv = z.infer<typeof apiEnvSchema>;
 

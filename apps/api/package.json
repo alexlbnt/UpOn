@@ -29,6 +29,7 @@
     "db:reset": "node prisma/check-local.ts && prisma migrate reset && pnpm db:seed"
   },
   "dependencies": {
+    "@fastify/cookie": "^11.1.6",
     "@fastify/helmet": "^13.2.1",
     "@fastify/static": "^10.1.12",
     "@nest-lab/throttler-storage-redis": "^1.2.0",
