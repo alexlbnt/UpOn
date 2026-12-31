@@ -12,5 +12,5 @@ export interface AuthTokens {
      */
   expiresIn: number;
   /** @minLength 1 */
-  refreshToken: string;
+  refreshToken?: string;
 }

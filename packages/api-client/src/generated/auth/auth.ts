@@ -29,6 +29,10 @@ import type {
 } from '../model/problemDetails.js';
 
 import type {
+  RefreshRequest
+} from '../model/refreshRequest.js';
+
+import type {
   RegisterRequest
 } from '../model/registerRequest.js';
 
@@ -152,6 +156,7 @@ export const useAuthForgotPassword = <TError = ErrorType<ProblemDetails>,
 }
 
 /**
+ * Com `client: WEB`, o refresh token vai só em cookie, e a chamada exige `Origin` permitida e o cabeçalho `X-Upon-CSRF`.
  * @summary Entra com e-mail e senha
  */
 export const authLogin = async (loginRequest: LoginRequest, options?: Parameters<typeof request>[1]): Promise<AuthTokens> => {
@@ -203,7 +208,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type AuthLoginMutationError = ErrorType<ProblemDetails>
     export type AuthLoginMutationVariables = {data: LoginRequest}
 
-    /** @summary Entra com e-mail e senha */
+    /**
+ * Com `client: WEB`, o refresh token vai só em cookie, e a chamada exige `Origin` permitida e o cabeçalho `X-Upon-CSRF`.
+ * @summary Entra com e-mail e senha
+ */
 export const useAuthLogin = <TError = ErrorType<ProblemDetails>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authLogin>>, TError,AuthLoginMutationVariables, TContext>, request?: SecondParameter<typeof request>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -213,6 +221,223 @@ export const useAuthLogin = <TError = ErrorType<ProblemDetails>,
         TContext
       > => {
       return useMutation(getAuthLoginMutationOptions(options), queryClient);
+    }
+    export const getAuthLogoutUrl = () => {
+
+
+
+
+  return `/v1/auth/logout`
+}
+
+/**
+ * @summary Encerra a sessão deste aparelho
+ */
+export const authLogout = async ( options?: Parameters<typeof request>[1]): Promise<void> => {
+
+  return request<void>(getAuthLogoutUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getAuthLogoutMutationKey = () => ['authLogout'] as const;
+
+export const getAuthLogoutMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authLogout>>, TError,void, TContext>, request?: SecondParameter<typeof request>}
+): UseMutationOptions<Awaited<ReturnType<typeof authLogout>>, TError,void, TContext> => {
+
+const mutationKey = getAuthLogoutMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authLogout>>, void> = () => {
+
+
+          return  authLogout(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthLogoutMutationResult = NonNullable<Awaited<ReturnType<typeof authLogout>>>
+
+    export type AuthLogoutMutationError = ErrorType<ProblemDetails>
+
+
+    /** @summary Encerra a sessão deste aparelho */
+export const useAuthLogout = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authLogout>>, TError,void, TContext>, request?: SecondParameter<typeof request>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authLogout>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getAuthLogoutMutationOptions(options), queryClient);
+    }
+    export const getAuthLogoutAllUrl = () => {
+
+
+
+
+  return `/v1/auth/logout-all`
+}
+
+/**
+ * @summary Encerra as sessões de todos os aparelhos, inclusive deste
+ */
+export const authLogoutAll = async ( options?: Parameters<typeof request>[1]): Promise<void> => {
+
+  return request<void>(getAuthLogoutAllUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getAuthLogoutAllMutationKey = () => ['authLogoutAll'] as const;
+
+export const getAuthLogoutAllMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authLogoutAll>>, TError,void, TContext>, request?: SecondParameter<typeof request>}
+): UseMutationOptions<Awaited<ReturnType<typeof authLogoutAll>>, TError,void, TContext> => {
+
+const mutationKey = getAuthLogoutAllMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authLogoutAll>>, void> = () => {
+
+
+          return  authLogoutAll(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthLogoutAllMutationResult = NonNullable<Awaited<ReturnType<typeof authLogoutAll>>>
+
+    export type AuthLogoutAllMutationError = ErrorType<ProblemDetails>
+
+
+    /** @summary Encerra as sessões de todos os aparelhos, inclusive deste */
+export const useAuthLogoutAll = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authLogoutAll>>, TError,void, TContext>, request?: SecondParameter<typeof request>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authLogoutAll>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getAuthLogoutAllMutationOptions(options), queryClient);
+    }
+    export const getAuthRefreshUrl = () => {
+
+
+
+
+  return `/v1/auth/refresh`
+}
+
+/**
+ * O app envia o token no corpo. O painel envia `{}`, com o cookie, uma `Origin` permitida e o cabeçalho `X-Upon-CSRF`. Reusar um token já trocado encerra a sessão.
+ * @summary Troca o refresh token por um novo par de tokens
+ */
+export const authRefresh = async (refreshRequest: RefreshRequest, options?: Parameters<typeof request>[1]): Promise<AuthTokens> => {
+
+  return request<AuthTokens>(getAuthRefreshUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(refreshRequest)
+  }
+);}
+
+
+
+
+
+export const getAuthRefreshMutationKey = () => ['authRefresh'] as const;
+
+export const getAuthRefreshMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authRefresh>>, TError,AuthRefreshMutationVariables, TContext>, request?: SecondParameter<typeof request>}
+): UseMutationOptions<Awaited<ReturnType<typeof authRefresh>>, TError,AuthRefreshMutationVariables, TContext> => {
+
+const mutationKey = getAuthRefreshMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authRefresh>>, AuthRefreshMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  authRefresh(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthRefreshMutationResult = NonNullable<Awaited<ReturnType<typeof authRefresh>>>
+    export type AuthRefreshMutationBody = RefreshRequest
+    export type AuthRefreshMutationError = ErrorType<ProblemDetails>
+    export type AuthRefreshMutationVariables = {data: RefreshRequest}
+
+    /**
+ * O app envia o token no corpo. O painel envia `{}`, com o cookie, uma `Origin` permitida e o cabeçalho `X-Upon-CSRF`. Reusar um token já trocado encerra a sessão.
+ * @summary Troca o refresh token por um novo par de tokens
+ */
+export const useAuthRefresh = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authRefresh>>, TError,AuthRefreshMutationVariables, TContext>, request?: SecondParameter<typeof request>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authRefresh>>,
+        TError,
+        AuthRefreshMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAuthRefreshMutationOptions(options), queryClient);
     }
     export const getAuthRegisterUrl = () => {
 

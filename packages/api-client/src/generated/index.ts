@@ -4,3 +4,4 @@
  */
 export * from './auth/auth.js';
 export * from './health/health.js';
+export * from './me/me.js';
